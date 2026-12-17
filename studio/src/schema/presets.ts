@@ -7,8 +7,12 @@ import {
 } from './themeConfig';
 import {
   CANVAS_TEMPLATES,
+  CLEAN_UNIVERSITY_TEMPLATES,
+  CORPORATE_TEMPLATES,
+  HIGH_CONTRAST_TEMPLATES,
   LEARNDASH_TEMPLATES,
   LEARNING_LAB_TEMPLATES,
+  MODERN_SAAS_TEMPLATES,
   SOFTR_TEMPLATES,
   TALENTLMS_TEMPLATES,
   TEACH_ON_MARS_TEMPLATES,
@@ -49,6 +53,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           headerBannerBg: '#eef2f7',
           loginBg: '#e9eef5',
           fontFamily: WEBFONT_CATALOG['plus-jakarta'].stack,
+          headingsFont: 'lora',
           borderRadius: '0.375rem',
           cardBorderRadius: '0.5rem',
           btnBorderRadius: '0.375rem',
@@ -69,6 +74,12 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...CLEAN_UNIVERSITY_TEMPLATES },
+        postScss: `/* Clean University gold active accent & serif headings */
+.boost-navbar .nav-link.active {
+    color: #f8fafc !important;
+    border-bottom: 3px solid #d9a441;
+}`,
       }),
   },
   {
@@ -121,6 +132,16 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...MODERN_SAAS_TEMPLATES },
+        postScss: `/* Modern SaaS docs-academy polish */
+.boost-navbar {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+.drawer-left .nav-link.active {
+    background-color: #eef2ff !important;
+    color: #4f46e5 !important;
+}`,
       }),
   },
   {
@@ -204,6 +225,12 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...CORPORATE_TEMPLATES },
+        postScss: `/* Corporate Enterprise executive nav accent */
+.boost-navbar .nav-link.active {
+    color: #5eead4 !important;
+    border-bottom: 2px solid #5eead4;
+}`,
       }),
   },
   {
@@ -233,8 +260,11 @@ export const STARTER_PRESETS: StarterPreset[] = [
           inputBorderColor: '#374151',
           tableBorderColor: '#6b7280',
           fontFamily: WEBFONT_CATALOG['ibm-plex'].stack,
-          fontSizeBase: '1rem',
+          fontSizeBase: '1.05rem',
+          lineHeightBase: 1.7,
           headingsFontWeight: 700,
+          focusRingColor: '#00449e',
+          focusRingWidth: '0.3rem',
           borderRadius: '0.25rem',
           cardBorderRadius: '0.25rem',
           btnBorderRadius: '0.25rem',
@@ -260,6 +290,14 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: false,
           accessibilityBar: true,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...HIGH_CONTRAST_TEMPLATES },
+        postScss: `/* High-Contrast WCAG AAA crisp 2px outlines & underlined links */
+.card, .activity-item, .form-control, .form-select {
+    border-width: 2px !important;
+}
+a {
+    text-decoration: underline !important;
+}`,
       }),
   },
   {

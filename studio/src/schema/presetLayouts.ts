@@ -626,3 +626,289 @@ export const TEACH_ON_MARS_TEMPLATES: Record<string, string> = {
 </div>
 `,
 };
+
+export const CLEAN_UNIVERSITY_TEMPLATES: Record<string, string> = {
+  'theme_boost/drawers': `{{!
+    @template theme_boost/drawers — Clean University Academic Portal with Term Utility Bar
+}}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+    {{> theme_boost/navbar }}
+
+    <div id="page" class="flex-grow-1 d-flex flex-column" style="padding-top: var(--boost-navbar-height, 60px);">
+        <!-- University Academic Term & Quick Resources Strip -->
+        <div class="border-bottom py-2 px-4 small" style="background-color: var(--boost-header-banner-bg);">
+            <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="fw-semibold d-inline-flex align-items-center gap-1">{{#pix}} lucide/calendar, core {{/pix}} <span>Fall Term 2026</span></span>
+                    <span class="text-body-secondary d-none d-sm-inline">·</span>
+                    <a href="#library" class="text-decoration-none d-none d-sm-inline-flex align-items-center gap-1">{{#pix}} lucide/book-open, core {{/pix}} <span>Library</span></a>
+                    <a href="#advising" class="text-decoration-none d-none d-md-inline-flex align-items-center gap-1">{{#pix}} lucide/help-circle, core {{/pix}} <span>Academic Advising</span></a>
+                </div>
+                <span class="badge rounded-pill text-bg-primary">Week 4 of 15</span>
+            </div>
+        </div>
+
+        <div class="drawers d-flex flex-grow-1">
+            {{#hascourseindex}}
+                <aside id="theme_boost-drawers-courseindex" class="drawer drawer-left border-end p-3 d-none d-lg-block" aria-label="Course Outline">
+                    <div class="small text-uppercase fw-bold text-body-secondary mb-2 d-flex align-items-center gap-1">
+                        {{#pix}} lucide/layers, core {{/pix}} <span>Syllabus Outline</span>
+                    </div>
+                    <nav class="nav flex-column gap-1">
+                        {{#courseindexitems}}
+                            <a class="nav-link py-2 px-2 rounded small {{#active}}active fw-semibold{{/active}}" href="#section-{{id}}">{{title}}</a>
+                        {{/courseindexitems}}
+                    </nav>
+                </aside>
+            {{/hascourseindex}}
+
+            <div id="topofscroll" class="main-inner flex-grow-1 d-flex flex-column">
+                <div class="boost-content-wrap mx-auto w-100 px-4 py-4">
+                    {{#hassecondarynav}}
+                        <div class="secondary-navigation border-bottom mb-3">
+                            <ul class="nav nav-tabs border-0">
+                                {{#secondarynavitems}}
+                                    <li class="nav-item">
+                                        <a class="nav-link {{#active}}active{{/active}}" href="#{{id}}">{{label}}</a>
+                                    </li>
+                                {{/secondarynavitems}}
+                            </ul>
+                        </div>
+                    {{/hassecondarynav}}
+
+                    {{> core/full_header }}
+                    <section id="region-main" aria-label="{{#str}} content, core {{/str}}">
+                        {{{ maincontent }}}
+                    </section>
+                </div>
+                <div class="mt-auto">
+                    {{> theme_boost/footer }}
+                </div>
+            </div>
+
+            {{#hasblocks}}
+                <aside id="theme_boost-drawers-blocks" class="drawer drawer-right border-start p-3 d-none d-xl-block" aria-label="Academic Deadlines">
+                    <div class="small text-uppercase fw-bold text-body-secondary mb-3 d-flex align-items-center gap-1">
+                        {{#pix}} lucide/clock, core {{/pix}} <span>Upcoming Deadlines</span>
+                    </div>
+                    {{#blocks}}
+                        <div class="card mb-3">
+                            <div class="card-body p-3">
+                                <h2 class="h6 card-title mb-1">{{title}}</h2>
+                                <p class="card-text small text-body-secondary mb-0">{{body}}</p>
+                            </div>
+                        </div>
+                    {{/blocks}}
+                </aside>
+            {{/hasblocks}}
+        </div>
+    </div>
+</div>
+`,
+};
+
+export const MODERN_SAAS_TEMPLATES: Record<string, string> = {
+  'theme_boost/navbar': `{{!
+    @template theme_boost/navbar — Modern SaaS Product-Academy Navbar with Command Search Pill
+}}
+<nav class="navbar fixed-top navbar-expand boost-navbar border-bottom" aria-label="{{#str}} sitenavigation, core {{/str}}">
+    <div class="container-fluid px-4 gap-3">
+        <a href="{{{ config.homeurl }}}" class="navbar-brand d-flex align-items-center fw-bold gap-2">
+            <span class="badge text-bg-primary rounded-2 px-2 py-1 d-inline-flex">{{#pix}} lucide/sparkles, core {{/pix}}</span>
+            <span>{{{ sitename }}}</span>
+        </a>
+
+        <div class="primary-navigation d-none d-lg-block">
+            <ul class="nav navbar-nav gap-1">
+                {{#primarynavitems}}
+                    <li class="nav-item">
+                        <a class="nav-link text-nowrap rounded-2 px-2 {{#isactive}}active fw-semibold{{/isactive}}" href="{{{url}}}">{{{text}}}</a>
+                    </li>
+                {{/primarynavitems}}
+            </ul>
+        </div>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <div class="d-none d-md-flex align-items-center gap-2 border rounded-pill px-3 py-1 small text-body-secondary bg-body-tertiary" style="min-width: 200px;">
+                {{#pix}} lucide/search, core {{/pix}}
+                <span class="flex-grow-1">Search docs &amp; courses…</span>
+                <kbd class="small bg-body border text-body-secondary px-1 rounded">⌘K</kbd>
+            </div>
+            <span class="avatar rounded-circle text-bg-primary d-inline-flex align-items-center justify-content-center fw-semibold" style="width:32px;height:32px;font-size:0.8rem;">
+                {{userinitials}}
+            </span>
+        </div>
+    </div>
+</nav>
+`,
+  'theme_boost/drawers': `{{!
+    @template theme_boost/drawers — Modern SaaS Docs-Style Left Rail (No Right Blocks Drawer)
+}}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+    {{> theme_boost/navbar }}
+
+    <div id="page" class="drawers d-flex flex-grow-1" style="padding-top: var(--boost-navbar-height, 60px);">
+        <aside id="theme_boost-drawers-courseindex" class="drawer drawer-left border-end p-3 d-none d-lg-block" style="width: 260px;" aria-label="Academy Navigation">
+            <div class="small text-uppercase fw-semibold text-body-secondary px-2 mb-2">Getting Started</div>
+            <nav class="nav flex-column gap-1 mb-3">
+                {{#courseindexitems}}
+                    <a class="nav-link py-2 px-2 rounded small d-flex align-items-center gap-2 {{#active}}active fw-semibold{{/active}}" href="#section-{{id}}">
+                        {{#pix}} lucide/book-open, core {{/pix}} <span>{{title}}</span>
+                    </a>
+                {{/courseindexitems}}
+            </nav>
+            <div class="card p-3 mt-3">
+                <div class="small fw-semibold mb-1 d-flex align-items-center gap-1">{{#pix}} lucide/award, core {{/pix}} <span>Certification Track</span></div>
+                <div class="small text-body-secondary mb-2">Complete all 4 modules to earn your verified badge.</div>
+                <div class="progress" style="height: 6px;"><div class="progress-bar" style="width: 72%;"></div></div>
+            </div>
+        </aside>
+
+        <div id="topofscroll" class="main-inner flex-grow-1 d-flex flex-column">
+            <div class="boost-content-wrap mx-auto w-100 px-4 py-4">
+                {{#hassecondarynav}}
+                    <div class="secondary-navigation mb-3">
+                        <ul class="nav nav-tabs border-0">
+                            {{#secondarynavitems}}
+                                <li class="nav-item">
+                                    <a class="nav-link {{#active}}active{{/active}}" href="#{{id}}">{{label}}</a>
+                                </li>
+                            {{/secondarynavitems}}
+                        </ul>
+                    </div>
+                {{/hassecondarynav}}
+
+                {{> core/full_header }}
+                <section id="region-main" aria-label="{{#str}} content, core {{/str}}">
+                    {{{ maincontent }}}
+                </section>
+            </div>
+            <div class="mt-auto">
+                {{> theme_boost/footer }}
+            </div>
+        </div>
+    </div>
+</div>
+`,
+};
+
+export const CORPORATE_TEMPLATES: Record<string, string> = {
+  'theme_boost/drawers': `{{!
+    @template theme_boost/drawers — Corporate Enterprise L&D Portal with Compliance Status Bar
+}}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+    {{> theme_boost/navbar }}
+
+    <div id="page" class="flex-grow-1 d-flex flex-column" style="padding-top: var(--boost-navbar-height, 60px);">
+        <!-- Executive L&D Compliance Status Strip -->
+        <div class="border-bottom bg-body py-2 px-4 small">
+            <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-4">
+                    <span class="d-inline-flex align-items-center gap-1 fw-semibold text-success">
+                        {{#pix}} lucide/check-circle, core {{/pix}} <span>Compliance: 94% On Track</span>
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 text-warning fw-semibold">
+                        {{#pix}} lucide/clock, core {{/pix}} <span>2 Mandatory Modules Due</span>
+                    </span>
+                    <span class="d-inline-flex align-items-center gap-1 text-body-secondary">
+                        {{#pix}} lucide/award, core {{/pix}} <span>3 Active Certifications</span>
+                    </span>
+                </div>
+                <span class="badge text-bg-primary">Q4 Learning Cycle</span>
+            </div>
+        </div>
+
+        <div class="drawers d-flex flex-grow-1">
+            {{#hascourseindex}}
+                <aside id="theme_boost-drawers-courseindex" class="drawer drawer-left border-end p-3 d-none d-lg-block" aria-label="Training Modules">
+                    <div class="small text-uppercase fw-bold text-body-secondary mb-2 d-flex align-items-center gap-1">
+                        {{#pix}} lucide/clipboard-check, core {{/pix}} <span>Training Modules</span>
+                    </div>
+                    <nav class="nav flex-column gap-1">
+                        {{#courseindexitems}}
+                            <a class="nav-link py-2 px-2 rounded small {{#active}}active fw-semibold{{/active}}" href="#section-{{id}}">{{title}}</a>
+                        {{/courseindexitems}}
+                    </nav>
+                </aside>
+            {{/hascourseindex}}
+
+            <div id="topofscroll" class="main-inner flex-grow-1 d-flex flex-column">
+                <div class="boost-content-wrap mx-auto w-100 px-4 py-4">
+                    {{#hassecondarynav}}
+                        <div class="secondary-navigation border-bottom mb-3">
+                            <ul class="nav nav-tabs border-0">
+                                {{#secondarynavitems}}
+                                    <li class="nav-item">
+                                        <a class="nav-link {{#active}}active{{/active}}" href="#{{id}}">{{label}}</a>
+                                    </li>
+                                {{/secondarynavitems}}
+                            </ul>
+                        </div>
+                    {{/hassecondarynav}}
+
+                    {{> core/full_header }}
+                    <section id="region-main" aria-label="{{#str}} content, core {{/str}}">
+                        {{{ maincontent }}}
+                    </section>
+                </div>
+                <div class="mt-auto">
+                    {{> theme_boost/footer }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+`,
+};
+
+export const HIGH_CONTRAST_TEMPLATES: Record<string, string> = {
+  'theme_boost/drawers': `{{!
+    @template theme_boost/drawers — High-Contrast WCAG AAA Low-Distraction Accessible Shell
+}}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+    <a href="#region-main" class="visually-hidden-focusable p-2 bg-primary text-white fw-bold">Skip to main content</a>
+    {{> theme_boost/navbar }}
+
+    <main id="page" class="flex-grow-1" style="padding-top: var(--boost-navbar-height, 60px);">
+        <!-- Persistent WCAG AAA Accessibility Control Strip -->
+        <div class="border-bottom py-2 px-4 bg-body-tertiary">
+            <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2" style="max-width: 900px;">
+                <span class="small fw-bold d-inline-flex align-items-center gap-1">
+                    {{#pix}} lucide/help-circle, core {{/pix}} <span>Accessible Reading Mode (WCAG AAA)</span>
+                </span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Text size and contrast">
+                    <button type="button" class="btn btn-outline-secondary fw-bold" onclick="document.documentElement.style.fontSize='95%'">Text A-</button>
+                    <button type="button" class="btn btn-outline-secondary fw-bold" onclick="document.documentElement.style.fontSize='105%'">Text A</button>
+                    <button type="button" class="btn btn-outline-secondary fw-bold" onclick="document.documentElement.style.fontSize='120%'">Text A+</button>
+                    <button type="button" class="btn btn-primary fw-bold" onclick="document.body.classList.toggle('boost-high-contrast')">Boost Contrast</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Single-Column Low-Distraction Reading Canvas -->
+        <div class="container py-4" style="max-width: 900px;">
+            {{#hassecondarynav}}
+                <div class="secondary-navigation border-bottom mb-3">
+                    <ul class="nav nav-tabs border-0">
+                        {{#secondarynavitems}}
+                            <li class="nav-item">
+                                <a class="nav-link fw-bold {{#active}}active{{/active}}" href="#{{id}}">{{label}}</a>
+                            </li>
+                        {{/secondarynavitems}}
+                    </ul>
+                </div>
+            {{/hassecondarynav}}
+
+            {{> core/full_header }}
+            <section id="region-main" tabindex="-1" aria-label="{{#str}} content, core {{/str}}">
+                {{{ maincontent }}}
+            </section>
+        </div>
+    </main>
+
+    <div class="mt-auto">
+        {{> theme_boost/footer }}
+    </div>
+</div>
+`,
+};

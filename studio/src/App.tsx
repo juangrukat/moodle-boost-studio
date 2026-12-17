@@ -268,10 +268,7 @@ export const App: React.FC = () => {
   const handleApplyPreset = (presetId: string) => {
     const preset = STARTER_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
-    setConfig((prev) => ({
-      ...preset.build(prev.meta),
-      templates: prev.templates,
-    }));
+    setConfig((prev) => preset.build(prev.meta));
   };
 
   const handleHarmonizePalette = () => {

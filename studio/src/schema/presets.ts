@@ -1,9 +1,18 @@
 import {
   DEFAULT_CONFIG,
+  DEFAULT_TEMPLATES,
   mergeWithDefaults,
   ThemeConfig,
   WEBFONT_CATALOG,
 } from './themeConfig';
+import {
+  CANVAS_TEMPLATES,
+  LEARNDASH_TEMPLATES,
+  LEARNING_LAB_TEMPLATES,
+  SOFTR_TEMPLATES,
+  TALENTLMS_TEMPLATES,
+  TEACH_ON_MARS_TEMPLATES,
+} from './presetLayouts';
 
 export interface StarterPreset {
   id: string;
@@ -323,6 +332,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...TALENTLMS_TEMPLATES },
         postScss: `/* TalentLMS-inspired crisp portal polish */
 .boost-navbar .nav-link.active {
     background: rgba(255, 255, 255, 0.18);
@@ -421,10 +431,50 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: false,
           accessibilityBar: false,
         },
-        postScss: `/* Canvas LMS-inspired flat academic utilitarian style */
-.boost-navbar .nav-link.active {
-    color: #ffffff !important;
-    border-bottom: 3px solid #e11d48;
+        templates: { ...DEFAULT_TEMPLATES, ...CANVAS_TEMPLATES },
+        postScss: `/* Canvas LMS-inspired Global Left Icon Rail & flat academic style */
+.canvas-global-rail {
+    width: 72px;
+    flex-shrink: 0;
+    background-color: #2d3b45;
+    color: #ffffff;
+}
+.canvas-rail-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: #b81d24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+.canvas-rail-item {
+    width: 100%;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: #e2e8f0;
+    font-size: 0.68rem;
+    text-align: center;
+}
+.canvas-rail-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+.canvas-rail-item.active {
+    background: #ffffff;
+    color: #2d3b45 !important;
+    font-weight: 700;
+}
+.canvas-rail-icon {
+    font-size: 1rem;
+    line-height: 1;
+}
+.canvas-topbar {
+    background-color: var(--bs-body-bg);
 }
 .drawer-left .nav-link.active {
     border-left: 3px solid #b81d24;
@@ -517,6 +567,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...LEARNING_LAB_TEMPLATES },
         postScss: `/* The Learning Lab-inspired creative editorial aesthetic */
 .frontpage-hero {
     background: radial-gradient(circle at 85% 20%, rgba(109, 40, 217, 0.45), transparent 55%), #111111 !important;
@@ -610,6 +661,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...TEACH_ON_MARS_TEMPLATES },
         postScss: `/* Teach on Mars / LumApps micro-learning style */
 .frontpage-hero {
     background: linear-gradient(135deg, #1f1b38 0%, #3b1d5e 60%, #7c2243 100%) !important;
@@ -703,6 +755,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...SOFTR_TEMPLATES },
         postScss: `/* Softr.io-inspired crisp Bento SaaS aesthetic */
 .boost-navbar {
     backdrop-filter: blur(12px);
@@ -796,6 +849,7 @@ export const STARTER_PRESETS: StarterPreset[] = [
           stickyNavbarShadow: true,
           accessibilityBar: false,
         },
+        templates: { ...DEFAULT_TEMPLATES, ...LEARNDASH_TEMPLATES },
         postScss: `/* LearnDash-inspired course progress & focus aesthetic */
 .progress {
     height: 10px !important;

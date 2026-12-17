@@ -273,10 +273,22 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
       const failures = checks.filter((c) => c.status === 'fail');
       expect(failures, `Preset "${preset.id}" failed pre-flight`).toEqual([]);
       const previewLight = buildPreviewDocument('frontpage', built, 'light');
-      const previewDark = buildPreviewDocument('course', built, 'dark');
+      const previewCourse = buildPreviewDocument('course', built, 'light');
+      const previewDash = buildPreviewDocument('dashboard', built, 'dark');
       expect(previewLight.error).toBeNull();
-      expect(previewDark.error).toBeNull();
+      expect(previewCourse.error).toBeNull();
+      expect(previewDash.error).toBeNull();
     }
+
+    // Verify structural Mustache template overrides export into plugin ZIP for LMS presets
+    const canvas = STARTER_PRESETS.find((p) => p.id === 'canvas-lms')!.build(DEFAULT_CONFIG.meta);
+    const canvasFiles = generatePluginFiles(canvas).map((f) => f.path);
+    expect(canvasFiles).toContain('myboost/templates/theme_boost/drawers.mustache');
+
+    const softr = STARTER_PRESETS.find((p) => p.id === 'softr')!.build(DEFAULT_CONFIG.meta);
+    const softrFiles = generatePluginFiles(softr).map((f) => f.path);
+    expect(softrFiles).toContain('myboost/templates/theme_boost/navbar.mustache');
+    expect(softrFiles).toContain('myboost/templates/theme_boost/frontpage.mustache');
 
     const diff = computeLineDiff('a\nb\nc', 'a\nx\nc');
     expect(diff).toEqual([

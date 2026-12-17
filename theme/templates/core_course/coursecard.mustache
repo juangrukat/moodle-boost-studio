@@ -1,0 +1,30 @@
+{{!
+    @template core_course/coursecard
+
+    Moodle 5+ course card (Bootstrap 5).
+    Used on Dashboard, My Courses, and Frontpage course grids.
+}}
+<div class="card dashboard-card h-100 overflow-hidden">
+    <div class="course-card-banner p-4 text-white d-flex flex-column justify-content-end" style="min-height: 112px; background: {{{bannerbg}}};">
+        <span class="badge bg-dark bg-opacity-50 align-self-start mb-2">{{category}}</span>
+        <div class="fw-semibold fs-6">{{fullname}}</div>
+    </div>
+    <div class="card-body d-flex flex-column">
+        <p class="small text-body-secondary mb-3 flex-grow-1">{{summary}}</p>
+        {{#hasprogress}}
+            <div class="progress mb-1" style="height: 6px;">
+                <div class="progress-bar" style="width: {{progress}}%;"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center small text-body-secondary">
+                <span>{{progress}}% complete</span>
+                <a href="#course-{{id}}" class="text-decoration-none fw-semibold">Continue →</a>
+            </div>
+        {{/hasprogress}}
+        {{^hasprogress}}
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="small text-body-secondary">{{instructor}}</span>
+                <a href="#course-{{id}}" class="btn btn-sm btn-outline-primary">View course</a>
+            </div>
+        {{/hasprogress}}
+    </div>
+</div>

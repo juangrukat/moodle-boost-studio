@@ -1,0 +1,28 @@
+{{!
+    @template core/full_header
+
+    Moodle 5+ Boost page & course header (Bootstrap 5).
+    Customize breadcrumbs, course cover banner, title, and action buttons.
+}}
+<header id="page-header" class="boost-full-header mb-4 {{#hasbanner}}p-4 rounded-3 border{{/hasbanner}}">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-0">
+                    {{#breadcrumbs}}
+                        <li class="breadcrumb-item {{#active}}active{{/active}}">{{label}}</li>
+                    {{/breadcrumbs}}
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0">{{pagetitle}}</h1>
+            {{#pagesubtitle}}
+                <p class="text-body-secondary small mb-0 mt-1">{{pagesubtitle}}</p>
+            {{/pagesubtitle}}
+        </div>
+        {{#headeraction}}
+            <div>
+                <button type="button" class="btn btn-sm btn-outline-primary">{{headeraction}}</button>
+            </div>
+        {{/headeraction}}
+    </div>
+</header>

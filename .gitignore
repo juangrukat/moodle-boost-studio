@@ -1,0 +1,7 @@
+node_modules/
+dist/
+studio/dist/
+*.tsbuildinfo
+AGENTS.md
+.DS_Store
+*.log

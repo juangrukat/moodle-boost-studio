@@ -1,0 +1,78 @@
+{{!
+    @template theme_boost/frontpage
+
+    Moodle 5+ Boost frontpage / landing layout (Bootstrap 5).
+    Edit this template to customize the hero, highlights, and featured course catalog.
+}}
+<div id="page-wrapper" class="d-flex flex-column min-vh-100">
+    {{> theme_boost/navbar }}
+
+    <main id="page" class="flex-grow-1" style="padding-top: var(--boost-navbar-height, 60px);">
+        <section class="frontpage-hero py-5 border-bottom">
+            <div class="container py-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-7">
+                        <span class="badge text-bg-primary mb-3">Moodle 5+ Learning Portal</span>
+                        <h1 class="display-6 fw-bold mb-3">Learn faster with {{{ sitename }}}</h1>
+                        <p class="lead text-body-secondary mb-4">
+                            Explore structured courses, interactive assessments, and collaborative workspaces built on a clean Boost 5 foundation.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="#catalog" class="btn btn-primary btn-lg">Browse courses</a>
+                            <a href="#login" class="btn btn-outline-secondary btn-lg">Sign in</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card p-4">
+                            <div class="small text-uppercase fw-semibold text-body-secondary mb-3">Platform Highlights</div>
+                            <div class="d-flex flex-column gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="activityiconcontainer content">120+</div>
+                                    <div>
+                                        <div class="fw-semibold">Active Courses</div>
+                                        <div class="small text-body-secondary">Self-paced and instructor-led tracks</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="activityiconcontainer communication">24/7</div>
+                                    <div>
+                                        <div class="fw-semibold">Peer &amp; Mentor Forums</div>
+                                        <div class="small text-body-secondary">Built-in Q&amp;A and group workspaces</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="activityiconcontainer assessment">CERT</div>
+                                    <div>
+                                        <div class="fw-semibold">Verified Assessments</div>
+                                        <div class="small text-body-secondary">Automated quizzes &amp; progress tracking</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="catalog" class="py-5">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-end mb-4">
+                    <div>
+                        <h2 class="h4 mb-1">Featured Courses</h2>
+                        <p class="small text-body-secondary mb-0">Rendered via <code>core_course/coursecard.mustache</code></p>
+                    </div>
+                    <a href="#all-courses" class="small text-decoration-none fw-semibold">View all courses →</a>
+                </div>
+                <div class="row g-4">
+                    {{#featuredcourses}}
+                        <div class="col-md-4">
+                            {{> core_course/coursecard }}
+                        </div>
+                    {{/featuredcourses}}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {{> theme_boost/footer }}
+</div>

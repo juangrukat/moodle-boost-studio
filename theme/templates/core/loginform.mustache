@@ -1,0 +1,34 @@
+{{!
+    @template core/loginform
+
+    Moodle 5+ Boost login form (Bootstrap 5).
+    Edit this template to customize the login card, welcome copy, or split-screen layout.
+}}
+<div class="login-wrapper min-vh-100 d-flex align-items-center justify-content-center p-4">
+    <div class="login-container card shadow-sm w-100" style="max-width: 440px;">
+        <div class="card-body p-4 p-md-5">
+            <div class="login-logo text-center mb-4">
+                <div class="badge text-bg-primary fs-5 px-3 py-2 rounded-3 mb-2">M</div>
+                <h1 class="h4 mb-1">{{{ sitename }}}</h1>
+                <p class="text-body-secondary small mb-0">{{#str}} loginto, core {{/str}}</p>
+            </div>
+
+            <form class="login-form" action="#login" method="post">
+                <div class="mb-3">
+                    <label for="username" class="form-label">{{#str}} username, core {{/str}}</label>
+                    <input type="text" class="form-control" id="username" placeholder="student@example.edu" autocomplete="username">
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">{{#str}} password, core {{/str}}</label>
+                    <input type="password" class="form-control" id="password" placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary btn-lg">{{#str}} login, core {{/str}}</button>
+                </div>
+                <div class="text-center small">
+                    <a href="#forgot" class="text-decoration-none">{{#str}} forgotten, core {{/str}}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

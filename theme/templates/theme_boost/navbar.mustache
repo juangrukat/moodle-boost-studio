@@ -1,0 +1,51 @@
+{{!
+    @template theme_boost/navbar
+
+    Moodle 5+ Boost top navigation bar (Bootstrap 5).
+    Edit this template to customize branding, nav items, or utility controls.
+}}
+<nav class="navbar fixed-top navbar-expand boost-navbar border-bottom" aria-label="{{#str}} sitenavigation, core {{/str}}">
+    <div class="container-fluid px-3">
+        <a href="{{{ config.homeurl }}}" class="navbar-brand d-flex align-items-center fw-semibold gap-2">
+            {{#output.should_display_navbar_logo}}
+                <img src="{{output.get_compact_logo_url}}" class="logo" alt="{{sitename}}" height="30">
+            {{/output.should_display_navbar_logo}}
+            {{^output.should_display_navbar_logo}}
+                <span class="badge text-bg-primary rounded-2 px-2 py-1">M</span>
+                <span>{{{ sitename }}}</span>
+            {{/output.should_display_navbar_logo}}
+        </a>
+
+        {{#primarymoremenu}}
+            <div class="primary-navigation">
+                <ul class="nav more-nav navbar-nav">
+                    {{#primarynavitems}}
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap {{#isactive}}active fw-semibold{{/isactive}}" href="{{{url}}}">
+                                {{{text}}}
+                            </a>
+                        </li>
+                    {{/primarynavitems}}
+                </ul>
+            </div>
+        {{/primarymoremenu}}
+
+        <div id="usernavigation" class="navbar-nav ms-auto d-flex align-items-center gap-2">
+            {{#showeditswitch}}
+                <div class="form-check form-switch form-check-reverse mb-0 me-2 text-nowrap">
+                    <input class="form-check-input" type="checkbox" role="switch" id="boost-edit-switch">
+                    <label class="form-check-label small" for="boost-edit-switch">{{#str}} editmode, core {{/str}}</label>
+                </div>
+            {{/showeditswitch}}
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" aria-label="{{#str}} notifications, core {{/str}}">
+                {{#pix}} i/notifications, core, Notifications {{/pix}}
+            </button>
+            <div class="usermenu d-flex align-items-center gap-2 ps-2 border-start">
+                <span class="avatar rounded-circle text-bg-primary d-inline-flex align-items-center justify-content-center fw-semibold" style="width:32px;height:32px;font-size:0.8rem;">
+                    {{userinitials}}
+                </span>
+                <span class="small d-none d-md-inline">{{userfullname}}</span>
+            </div>
+        </div>
+    </div>
+</nav>

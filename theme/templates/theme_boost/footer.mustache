@@ -1,0 +1,23 @@
+{{!
+    @template theme_boost/footer
+
+    Moodle 5+ Boost footer (Bootstrap 5).
+    Customize columns, support links, and branding notice here.
+}}
+<footer id="page-footer" class="footer-popover border-top mt-4 py-4">
+    <div class="container-fluid px-4">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-6">
+                <div class="fw-semibold">{{{ sitename }}}</div>
+                <div class="small text-body-secondary">
+                    {{#str}} loggedinas, core {{/str}} <strong>{{userfullname}}</strong>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end small">
+                <a href="#help" class="me-3 text-decoration-none">{{#str}} help, core {{/str}}</a>
+                <a href="#privacy" class="me-3 text-decoration-none">{{#str}} dataretentionsummary, core {{/str}}</a>
+                <a href="#accessibility" class="text-decoration-none">{{#str}} accessibility, core {{/str}}</a>
+            </div>
+        </div>
+    </div>
+</footer>

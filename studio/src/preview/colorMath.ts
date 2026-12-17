@@ -91,3 +91,89 @@ export function wcagGrade(ratio: number): 'AAA' | 'AA' | 'AA-Large' | 'Fail' {
   if (ratio >= 3) return 'AA-Large';
   return 'Fail';
 }
+
+export interface SurfaceColorPair {
+  text: string;
+  muted: string;
+  border: string;
+}
+
+/**
+ * Computes WCAG-readable foreground, muted secondary text, and subtle border
+ * for ANY container background (light or dark), including nested cards inside dark heroes.
+ */
+export function getSurfaceColors(bgHex: string): SurfaceColorPair {
+  const isDarkSurface = bsColorContrast(bgHex) === '#ffffff';
+  const text = isDarkSurface ? '#f8fafc' : '#111827';
+  const muted = isDarkSurface
+    ? mixColors('#f8fafc', bgHex, 0.78)
+    : mixColors('#111827', bgHex, 0.68);
+  const border = isDarkSurface
+    ? mixColors('#ffffff', bgHex, 0.16)
+    : mixColors('#000000', bgHex, 0.12);
+  return { text, muted, border };
+}
+
+/**
+ * Ensures a link color has at least 4.5:1 WCAG AA contrast against a background
+ * by progressively shading (on light bg) or tinting (on dark bg).
+ */
+export function ensureReadableLink(brandHex: string, bgHex: string): string {
+  if (getContrastRatio(brandHex, bgHex) >= 4.5) return brandHex;
+  const isDarkBg = bsColorContrast(bgHex) === '#ffffff';
+  for (let step = 10; step <= 85; step += 10) {
+    const candidate = isDarkBg ? tintColor(brandHex, step) : shadeColor(brandHex, step);
+    if (getContrastRatio(candidate, bgHex) >= 4.5) return candidate;
+  }
+  return isDarkBg ? '#93c5fd' : '#0b4a8b';
+}
+
+/**
+ * Generates a cohesive, WCAG-verified Light + Dark Boost 5 palette from a single brand color.
+ */
+export function generateHarmonizedPalette(brandHex: string) {
+  const bodyBg = '#f8fafc';
+  const cardBg = '#ffffff';
+  const bodyBgDark = mixColors('#0b0f14', brandHex, 0.92);
+  const cardBgDark = mixColors('#141b24', brandHex, 0.9);
+  const navbarBgDark = mixColors('#0f1620', brandHex, 0.88);
+  const drawerBgDark = mixColors('#0d131b', brandHex, 0.92);
+
+  return {
+    light: {
+      primary: brandHex,
+      linkColor: ensureReadableLink(brandHex, cardBg),
+      focusRingColor: brandHex,
+      bodyBg,
+      bodyColor: '#111827',
+      navbarBg: '#ffffff',
+      navbarColor: '#111827',
+      drawerBg: mixColors('#ffffff', brandHex, 0.96),
+      headerBannerBg: mixColors('#ffffff', brandHex, 0.93),
+      loginBg: mixColors('#ffffff', brandHex, 0.9),
+      cardBg,
+      cardBorderColor: mixColors('#cbd5e1', brandHex, 0.88),
+      inputBorderColor: '#cbd5e1',
+      tableStripedBg: mixColors('#f8fafc', brandHex, 0.97),
+      tableHoverBg: mixColors('#ffffff', brandHex, 0.91),
+      tableBorderColor: '#e2e8f0',
+      courseIndexActiveBg: mixColors('#ffffff', brandHex, 0.86),
+      modalBg: '#ffffff',
+      dropdownBg: '#ffffff',
+      dropdownHoverBg: mixColors('#ffffff', brandHex, 0.92),
+      popoverBg: '#ffffff',
+    },
+    dark: {
+      bodyBgDark,
+      bodyColorDark: '#f1f5f9',
+      linkColorDark: ensureReadableLink(brandHex, cardBgDark),
+      borderColorDark: mixColors('#334155', brandHex, 0.85),
+      navbarBgDark,
+      navbarColorDark: '#f8fafc',
+      drawerBgDark,
+      cardBgDark,
+      cardBorderColorDark: mixColors('#334155', brandHex, 0.85),
+      loginBgDark: mixColors('#090d12', brandHex, 0.92),
+    },
+  };
+}

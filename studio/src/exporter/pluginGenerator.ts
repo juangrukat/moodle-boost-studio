@@ -11,6 +11,7 @@ import {
   getActiveWebfontUrl,
   getHeadingsWebfontUrl,
 } from '../preview/mustacheEngine';
+import { getSurfaceColors } from '../preview/colorMath';
 
 export interface GeneratedFile {
   path: string; // e.g. myboost/config.php
@@ -139,6 +140,15 @@ export function generatePostScss(config: ThemeConfig): string {
     : '';
   const layoutStyleCss = buildLayoutStyleCss(config).trim();
 
+  // Surface-aware foreground/muted text pairs for nested containers
+  const heroSurface = getSurfaceColors(t.loginBg);
+  const headerSurface = getSurfaceColors(t.headerBannerBg);
+  const cardSurface = getSurfaceColors(t.cardBg);
+  const drawerSurface = getSurfaceColors(t.drawerBg);
+  const heroDarkSurface = getSurfaceColors(d.loginBgDark);
+  const cardDarkSurface = getSurfaceColors(d.cardBgDark);
+  const drawerDarkSurface = getSurfaceColors(d.drawerBgDark);
+
   const jsCss =
     config.jsFeatures.focusMode || config.jsFeatures.accessibilityBar
       ? `
@@ -164,12 +174,35 @@ ${navShadowRule}}
 
 #page-header.boost-full-header {
     background-color: ${t.headerBannerBg};
+    color: ${headerSurface.text};
+    --bs-body-color: ${headerSurface.text};
+    --bs-heading-color: ${headerSurface.text};
+    --bs-secondary-color: ${headerSurface.muted};
+}
+
+.drawer,
+.drawer-left,
+.drawer-right {
+    background-color: ${t.drawerBg};
+    color: ${drawerSurface.text};
+    --bs-secondary-color: ${drawerSurface.muted};
+}
+
+.card {
+    color: ${cardSurface.text};
+    --bs-body-color: ${cardSurface.text};
+    --bs-heading-color: ${cardSurface.text};
+    --bs-secondary-color: ${cardSurface.muted};
 }
 
 .pagelayout-login #page,
 .login-wrapper,
 .frontpage-hero {
     background-color: ${t.loginBg};
+    color: ${heroSurface.text};
+    --bs-body-color: ${heroSurface.text};
+    --bs-heading-color: ${heroSurface.text};
+    --bs-secondary-color: ${heroSurface.muted};
 }
 
 // Dark mode surface overrides (Moodle 5+ color modes)
@@ -182,15 +215,25 @@ ${navShadowRule}}
     .drawer-left,
     .drawer-right {
         background-color: ${d.drawerBgDark};
+        color: ${drawerDarkSurface.text};
+        --bs-secondary-color: ${drawerDarkSurface.muted};
     }
     .card {
         background-color: ${d.cardBgDark};
         border-color: ${d.cardBorderColorDark};
+        color: ${cardDarkSurface.text};
+        --bs-body-color: ${cardDarkSurface.text};
+        --bs-heading-color: ${cardDarkSurface.text};
+        --bs-secondary-color: ${cardDarkSurface.muted};
     }
     .pagelayout-login #page,
     .login-wrapper,
     .frontpage-hero {
         background-color: ${d.loginBgDark};
+        color: ${heroDarkSurface.text};
+        --bs-body-color: ${heroDarkSurface.text};
+        --bs-heading-color: ${heroDarkSurface.text};
+        --bs-secondary-color: ${heroDarkSurface.muted};
     }
 }
 ${layoutStyleCss ? `\n// Layout & style variants\n${layoutStyleCss}\n` : ''}${jsCss}`;

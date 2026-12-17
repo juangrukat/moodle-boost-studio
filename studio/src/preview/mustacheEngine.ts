@@ -6,7 +6,7 @@ import {
   ThemeConfig,
   WEBFONT_CATALOG,
 } from '../schema/themeConfig';
-import { bsColorContrast, shadeColor, tintColor } from './colorMath';
+import { bsColorContrast, getSurfaceColors, shadeColor, tintColor } from './colorMath';
 
 export type PreviewPage =
   | 'frontpage'
@@ -244,6 +244,23 @@ export function buildPreviewCss(config: ThemeConfig, colorMode: ColorMode): stri
       ? WEBFONT_CATALOG[t.headingsFont].stack
       : 'inherit';
 
+  // Surface-aware foreground & muted colors so nested containers always stay readable
+  const activeHeroBg = colorMode === 'light' ? t.loginBg : d.loginBgDark;
+  const activeCardBg = colorMode === 'light' ? t.cardBg : d.cardBgDark;
+  const activeDrawerBg = colorMode === 'light' ? t.drawerBg : d.drawerBgDark;
+  const activeHeaderBg = colorMode === 'light' ? t.headerBannerBg : d.cardBgDark;
+  const activeModalBg = colorMode === 'light' ? t.modalBg : d.cardBgDark;
+  const activeDropdownBg = colorMode === 'light' ? t.dropdownBg : d.cardBgDark;
+  const activePopoverBg = colorMode === 'light' ? t.popoverBg : d.cardBgDark;
+
+  const heroSurface = getSurfaceColors(activeHeroBg);
+  const cardSurface = getSurfaceColors(activeCardBg);
+  const drawerSurface = getSurfaceColors(activeDrawerBg);
+  const headerSurface = getSurfaceColors(activeHeaderBg);
+  const modalSurface = getSurfaceColors(activeModalBg);
+  const dropdownSurface = getSurfaceColors(activeDropdownBg);
+  const popoverSurface = getSurfaceColors(activePopoverBg);
+
   const surfaceVars =
     colorMode === 'light'
       ? `
@@ -401,13 +418,22 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .modal-content {
   background-color: var(--boost-modal-bg);
   border-radius: var(--boost-modal-radius);
+  color: ${modalSurface.text};
+  --bs-body-color: ${modalSurface.text};
+  --bs-heading-color: ${modalSurface.text};
+  --bs-secondary-color: ${modalSurface.muted};
 }
 .dropdown-menu {
   background-color: var(--boost-dropdown-bg);
+  --bs-dropdown-link-color: ${dropdownSurface.text};
+  --bs-dropdown-link-hover-color: ${dropdownSurface.text};
   --bs-dropdown-link-hover-bg: var(--boost-dropdown-hover-bg);
 }
 .popover {
   background-color: var(--boost-popover-bg);
+  color: ${popoverSurface.text};
+  --bs-popover-body-color: ${popoverSurface.text};
+  --bs-popover-header-color: ${popoverSurface.text};
 }
 .boost-tooltip-sample {
   background-color: var(--boost-tooltip-bg);
@@ -440,11 +466,18 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 }
 .boost-full-header {
   background-color: var(--boost-header-banner-bg);
+  color: ${headerSurface.text};
+  --bs-body-color: ${headerSurface.text};
+  --bs-heading-color: ${headerSurface.text};
+  --bs-secondary-color: ${headerSurface.muted};
 }
 .drawer-left {
   width: var(--boost-drawer-left-width);
   flex-shrink: 0;
   background-color: var(--boost-drawer-bg);
+  color: ${drawerSurface.text};
+  --bs-body-color: ${drawerSurface.text};
+  --bs-secondary-color: ${drawerSurface.muted};
 }
 .drawer-left .nav-link.active {
   background-color: var(--boost-courseindex-active-bg) !important;
@@ -453,6 +486,9 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   width: var(--boost-drawer-right-width);
   flex-shrink: 0;
   background-color: var(--boost-drawer-bg);
+  color: ${drawerSurface.text};
+  --bs-body-color: ${drawerSurface.text};
+  --bs-secondary-color: ${drawerSurface.muted};
 }
 .boost-content-wrap {
   max-width: var(--boost-content-maxwidth);
@@ -463,10 +499,24 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-color: var(--boost-card-border);
   border-radius: var(--boost-card-radius);
   box-shadow: var(--boost-card-shadow);
+  color: ${cardSurface.text};
+  --bs-body-color: ${cardSurface.text};
+  --bs-heading-color: ${cardSurface.text};
+  --bs-secondary-color: ${cardSurface.muted};
 }
 .login-wrapper,
 .frontpage-hero {
   background-color: var(--boost-login-bg);
+  color: ${heroSurface.text};
+  --bs-body-color: ${heroSurface.text};
+  --bs-heading-color: ${heroSurface.text};
+  --bs-secondary-color: ${heroSurface.muted};
+}
+.frontpage-hero .btn-outline-secondary {
+  --bs-btn-color: ${heroSurface.text};
+  --bs-btn-border-color: ${heroSurface.muted};
+  --bs-btn-hover-bg: ${heroSurface.text};
+  --bs-btn-hover-color: ${activeHeroBg};
 }
 ${loginBgImageRule}
 .border-dashed {

@@ -20,6 +20,7 @@ import {
   WebfontKey,
 } from './schema/themeConfig';
 import { STARTER_PRESETS } from './schema/presets';
+import { generateHarmonizedPalette } from './preview/colorMath';
 import {
   buildPreviewDocument,
   ColorMode,
@@ -273,6 +274,17 @@ export const App: React.FC = () => {
     }));
   };
 
+  const handleHarmonizePalette = () => {
+    setConfig((prev) => {
+      const palette = generateHarmonizedPalette(prev.tokens.primary);
+      return {
+        ...prev,
+        tokens: { ...prev.tokens, ...palette.light },
+        darkTokens: { ...prev.darkTokens, ...palette.dark },
+      };
+    });
+  };
+
   const handleUpdateMeta = <K extends keyof ThemeMeta>(
     key: K,
     value: ThemeMeta[K],
@@ -420,6 +432,7 @@ export const App: React.FC = () => {
               onUpdateDarkToken={handleUpdateDarkToken}
               onUpdateLayoutStyle={handleUpdateLayoutStyle}
               onApplyPreset={handleApplyPreset}
+              onHarmonizePalette={handleHarmonizePalette}
               onUpdatePostScss={(value) =>
                 setConfig((prev) => ({ ...prev, postScss: value }))
               }

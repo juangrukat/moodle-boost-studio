@@ -9,7 +9,13 @@ import {
 } from '../schema/themeConfig';
 import { STARTER_PRESETS } from '../schema/presets';
 import { buildPreviewDocument, renderMoodleMustache } from '../preview/mustacheEngine';
-import { bsColorContrast, getContrastRatio, wcagGrade } from '../preview/colorMath';
+import {
+  bsColorContrast,
+  generateHarmonizedPalette,
+  getContrastRatio,
+  getSurfaceColors,
+  wcagGrade,
+} from '../preview/colorMath';
 import { buildPluginZip, generatePluginFiles } from '../exporter/pluginGenerator';
 import { computeLineDiff } from '../exporter/diffUtil';
 import { runPreflightChecks } from '../exporter/preflight';
@@ -317,5 +323,28 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(postScss).toContain('backdrop-filter: blur(14px)');
     expect(postScss).toContain('border-radius: 999px !important');
     expect(postScss).toContain('.breadcrumb { display: none !important; }');
+  });
+
+  it('computes readable surface-aware colors for nested containers and harmonizes tricky brand colors', () => {
+    // Corporate Enterprise dark hero (#0f172a) gets light text & readable muted text; nested white card gets dark text
+    const darkHero = getSurfaceColors('#0f172a');
+    expect(getContrastRatio(darkHero.text, '#0f172a')).toBeGreaterThanOrEqual(7);
+    expect(getContrastRatio(darkHero.muted, '#0f172a')).toBeGreaterThanOrEqual(4.5);
+
+    const lightCard = getSurfaceColors('#ffffff');
+    expect(getContrastRatio(lightCard.text, '#ffffff')).toBeGreaterThanOrEqual(7);
+    expect(getContrastRatio(lightCard.muted, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+
+    // Harmonizing even a bright yellow brand color guarantees >= 4.5:1 links in both Light and Dark mode
+    const pal = generateHarmonizedPalette('#eab308');
+    expect(getContrastRatio(pal.light.linkColor, pal.light.cardBg)).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio(pal.dark.linkColorDark, pal.dark.cardBgDark)).toBeGreaterThanOrEqual(4.5);
+
+    // Corporate Enterprise preset passes all pre-flight checks and emits light text for dark hero
+    const corp = STARTER_PRESETS.find((p) => p.id === 'corporate')!.build(DEFAULT_CONFIG.meta);
+    const checks = runPreflightChecks(corp);
+    expect(checks.some((c) => c.status === 'fail')).toBe(false);
+    const preview = buildPreviewDocument('frontpage', corp, 'light');
+    expect(preview.htmlDoc).toContain('--bs-secondary-color: ' + darkHero.muted);
   });
 });

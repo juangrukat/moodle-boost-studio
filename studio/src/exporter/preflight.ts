@@ -63,6 +63,14 @@ export function runPreflightChecks(config: ThemeConfig): PreflightCheck[] {
     detail: `${primaryRatio.toFixed(2)}:1 (${wcagGrade(primaryRatio)}) with ${primaryText} text`,
   });
 
+  const navbarRatio = getContrastRatio(t.navbarColor, t.navbarBg);
+  checks.push({
+    id: 'contrast-navbar',
+    label: 'Navbar text contrast',
+    status: navbarRatio >= 4.5 ? 'pass' : 'fail',
+    detail: `${navbarRatio.toFixed(2)}:1 (${wcagGrade(navbarRatio)})`,
+  });
+
   const bodyRatio = getContrastRatio(t.bodyColor, t.bodyBg);
   checks.push({
     id: 'contrast-body',

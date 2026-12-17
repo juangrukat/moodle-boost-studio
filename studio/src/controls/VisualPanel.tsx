@@ -28,6 +28,7 @@ interface VisualPanelProps {
     value: LayoutStylesConfig[K],
   ) => void;
   onApplyPreset: (presetId: string) => void;
+  onHarmonizePalette: () => void;
   onUpdatePostScss: (value: string) => void;
   onResetTokens: () => void;
 }
@@ -57,6 +58,7 @@ export const VisualPanel: React.FC<VisualPanelProps> = ({
   onUpdateDarkToken,
   onUpdateLayoutStyle,
   onApplyPreset,
+  onHarmonizePalette,
   onUpdatePostScss,
   onResetTokens,
 }) => {
@@ -69,9 +71,11 @@ export const VisualPanel: React.FC<VisualPanelProps> = ({
       label: 'Primary btn',
       ratio: getContrastRatio(bsColorContrast(t.primary), t.primary),
     },
+    { label: 'Navbar text', ratio: getContrastRatio(t.navbarColor, t.navbarBg) },
     { label: 'Body text', ratio: getContrastRatio(t.bodyColor, t.bodyBg) },
-    { label: 'Links', ratio: getContrastRatio(t.linkColor, t.bodyBg) },
+    { label: 'Links', ratio: getContrastRatio(t.linkColor, t.cardBg) },
     { label: 'Dark text', ratio: getContrastRatio(d.bodyColorDark, d.bodyBgDark) },
+    { label: 'Dark links', ratio: getContrastRatio(d.linkColorDark, d.cardBgDark) },
   ];
 
   return (
@@ -94,7 +98,17 @@ export const VisualPanel: React.FC<VisualPanelProps> = ({
       </div>
 
       <div className="panel-section">
-        <div className="group-title">Live WCAG Contrast Check (BS5 Auto-Contrast)</div>
+        <div className="panel-header-row">
+          <span className="group-title">Live WCAG Contrast Check (Surface-Aware)</span>
+          <button
+            type="button"
+            className="btn-secondary"
+            title="Derive a harmonious, WCAG-verified Light + Dark palette from your current $primary color"
+            onClick={onHarmonizePalette}
+          >
+            Auto-Harmonize from $primary
+          </button>
+        </div>
         <div className="contrast-grid">
           {contrastBadges.map((b) => {
             const grade = wcagGrade(b.ratio);

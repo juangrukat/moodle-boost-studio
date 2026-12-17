@@ -1,6 +1,40 @@
 # Moodle 5+ Boost Theme Studio
 
-A local visual studio and plugin builder for **Moodle 5.0+ (Bootstrap 5)** Boost child themes—built for developers working alongside AI assistants.
+A local visual theme studio and plugin builder for **Moodle 5.0+ (Bootstrap 5)** Boost child themes—designed for developers and designers working alongside AI assistants.
+
+![Mustache template editor and live Frontpage preview](docs/screenshots/studio-mustache-frontpage.png)
+
+---
+
+## What This Is For
+
+Customizing Moodle's default **Boost** theme usually forces an uncomfortable choice:
+- **Moodle's built-in Admin UI** only exposes a few surface settings (brand color, background image, raw SCSS text boxes) with no live preview and no Mustache/layout control.
+- **Heavy commercial themes** look polished on day one, but override deep Moodle internals and lock you into proprietary shortcodes/page builders that make Moodle upgrades painful.
+
+**Moodle 5+ Boost Theme Studio** gives you a third path: **visually design, inspect, and iterate on a clean, upgrade-safe Moodle 5+ Boost child theme locally**, then export a valid, ready-to-install `theme_<slug>.zip` plugin with zero vendor lock-in.
+
+### What You Can Customize
+- **Mustache Templates (Maximum Flexibility):** Live-edit 11 built-in Moodle 5+ templates (`theme_boost/navbar`, `footer`, `drawers`, `frontpage`, `core/full_header`, `loginform`, `modal`, `core_course/coursecard`, `coursecatalog`, `mod_quiz/attempt_summary`, `gradereport_user/user_report`) or add any custom `component/template` override. Only modified/new templates are exported so untouched core templates stay upgrade-safe.
+- **Bootstrap 5 & Boost 5 Design Tokens:** Brand & semantic colors, dedicated **Dark Mode** (`[data-bs-theme="dark"]`) palette, cards, buttons, inputs, tables, modals/dropdowns/popovers/tooltips, typography (separate body, headings, and monospace fonts), spacing density (`$spacer`), focus rings, drawer/content widths, and Moodle 5+ activity icon purpose colors.
+- **One-Click Layout & Style Variants:** Centered / Split-Screen / Frosted Glass login pages, Course section card/accent/compact styles, Activity icon shapes, Secondary nav tabs/pills, and breadcrumb toggles.
+- **Branding Assets, PHP & JS Extensions:** Bundle binary images into `pix/` (logo, compact logo, favicon, login background, screenshot), Google Fonts, `config.php` flags & extra block regions, rich in-Moodle `settings.php` (with `pluginfile` handler), `core_renderer.php`, `icon_system_fontawesome.php`, interactive `amd/src/enhancements.js` (Focus Mode, Accessibility Bar, Back-to-top), TinyMCE `style/editor.css`, and Moodle App `style/mobile.css`.
+
+---
+
+## Screenshots
+
+### Visual Controls, Starter Presets, Dark Mode & Popups Preview
+Preview real Bootstrap 5 contrast/tint math, live WCAG AA/AAA badges, Dark Mode surfaces, and Moodle modals/dropdowns/popovers/toasts before installing.
+
+![Visual controls, Modern SaaS preset, Dark Mode, and Popups preview](docs/screenshots/studio-visual-dark-popups.png)
+
+### Pre-Flight Validator, Visual Diff & One-Click Plugin Export
+Catch invalid slugs, Mustache syntax errors, missing `settings.php` language strings, low contrast, or oversized `pix/` images before generating `theme_<slug>.zip`.
+
+![Export tab with Pre-Flight Plugin Validator and generated Moodle 5+ plugin files](docs/screenshots/studio-export-preflight.png)
+
+---
 
 ## Quickstart
 
@@ -12,39 +46,56 @@ pnpm dev
 
 Open **http://localhost:5173/**.
 
-## Developer + AI Workflow
+---
 
-1. **Tweak visually in the Studio** across 5 tabs (**Mustache**, **Visual**, **Assets**, **Config**, **Export**) and 9 live preview views (**Frontpage**, **Course**, **Activity**, **Catalog**, **Grades**, **Dashboard**, **Login**, **Popups**, **Kitchen Sink**).
-   - Changes auto-save to `localStorage`; use **Undo / Redo** (`⌘Z` / `⌘⇧Z`) or **Reset** in the header.
-   - Toggle **Inspect** in the preview toolbar and click any element to jump directly to its Mustache template or Visual controls.
-2. **Sync with the repo for AI co-editing:**
-   - Click **Save to Repo** (Export tab) to write `config/theme-config.json` and sync edited templates into `theme/templates/*.mustache`.
-   - Click **Copy AI Handoff** to copy a compact summary of the active slug, templates, tokens, and any Pre-Flight warnings.
-   - After an AI edits `config/theme-config.json` or `theme/templates/*.mustache`, click **Reload from Repo** in the Studio to see the changes live.
-3. **Validate & export the Moodle 5+ child theme plugin:**
-   - From the Studio: check the **Pre-Flight Plugin Validator**, then click **Download `theme_<slug>.zip`** or **Build to `dist/`**.
-   - From the CLI (headless, great for AI/CI):
-     ```bash
-     cd studio
-     pnpm test
-     pnpm export-plugin
-     ```
-     This reads `config/theme-config.json`, runs all Pre-Flight checks, and writes `dist/theme_<slug>.zip`.
+## How to Use It to Best Effect
+
+### 1. Start From a Preset, Not a Blank Slate
+Open the **Visual** tab and pick one of the 4 starter presets (**Moodle 5 Boost Default**, **Clean University**, **Modern SaaS**, or **High-Contrast Accessible**) to establish a cohesive Light + Dark palette, typography scale, and spacing baseline in one click.
+
+### 2. Use **Inspect** Mode to Find the Right Lever Fast
+Click **Inspect** in the preview toolbar, then click any element in the live preview (navbar, footer, header, modal, card, button, activity badge, or table). The Studio jumps directly to the Mustache template or Visual controls responsible for it.
+
+### 3. Check All 9 Views + Dark Mode + WCAG Contrast Before Exporting
+Before exporting, sweep across:
+- **Frontpage → Course → Activity → Catalog → Grades → Dashboard → Login → Popups → Kitchen Sink**
+- Toggle **Light / Dark** and **Desktop / 768px / 390px** viewports.
+- Confirm the **WCAG Contrast** pills in **Visual** and the **Pre-Flight Plugin Validator** in **Export** are green.
+
+### 4. Co-Edit With an AI Assistant (Fastest Loop)
+This studio is built to work hand-in-hand with AI coding tools:
+1. Tweak colors, layout variants, and branding visually in the browser (changes auto-save to `localStorage`, with `⌘Z` / `⌘⇧Z` Undo/Redo).
+2. In the **Export** tab, click **Save to Repo** — this writes `config/theme-config.json` and syncs your Mustache templates to `theme/templates/*.mustache`.
+3. Click **Copy AI Handoff** and paste the summary into your AI assistant to request deeper Mustache markup, SCSS, or layout edits on disk.
+4. Click **Reload from Repo** in the Studio to immediately preview the AI's disk edits live.
+5. Run the headless CLI exporter anytime (or let your AI/CI run it):
+   ```bash
+   cd studio
+   pnpm test
+   pnpm export-plugin
+   ```
+   This validates `config/theme-config.json` and builds `dist/theme_<slug>.zip`.
+
+---
 
 ## Repository Layout
 
-- `studio/` — Vite + React + TypeScript + Bootstrap 5.3 visual studio, live Mustache engine, Pre-Flight validator, and `.zip` packager.
+- `studio/` — Vite + React + TypeScript + Bootstrap 5.3 visual studio, live Mustache preview engine, Pre-Flight validator, repo-sync API, and `.zip` packager.
 - `theme/templates/` — Shared Moodle 5+ Mustache templates (`theme_boost/*`, `core/*`, `core_course/*`, `mod_quiz/*`, `gradereport_user/*`).
-- `config/theme-config.json` — Version-controlled studio state (written by *Save to Repo*).
+- `config/theme-config.json` — Version-controlled studio state (created when you click *Save to Repo*).
 - `dist/` — Built Moodle plugin `.zip` artifacts (gitignored).
+- `docs/screenshots/` — Studio screenshots used in this README.
 
-## Installing & Smoke-Testing on Live Moodle 5.0+
+---
 
-1. Upload `dist/theme_<slug>.zip` under **Site administration → Plugins → Install plugins**.
-2. Complete the Moodle plugin upgrade screen.
-3. Switch to your theme under **Site administration → Appearance → Themes**.
-4. Purge caches (**Site administration → Development → Purge caches**).
-5. **Smoke-test checklist:**
-   - Login page, Frontpage, Dashboard, Course page (both drawers), Quiz/Assignment (`incourse`), Gradebook table, and Activity Chooser modal.
-   - Toggle Light / Dark mode (Moodle 5.3+ color modes) and check mobile width.
-   - If `settings.php` was generated, open **Appearance → Themes → `<Your Theme>`** and verify all labels/pickers render without `[[missingstring]]`.
+## Installing & Smoke-Testing on a Live Moodle 5.0+ Site
+
+1. Export `theme_<slug>.zip` (via **Download**, **Build to `dist/`**, or `pnpm export-plugin`).
+2. In Moodle 5+, go to **Site administration → Plugins → Install plugins** and upload the `.zip`.
+3. Complete the Moodle plugin upgrade step.
+4. Switch to your theme under **Site administration → Appearance → Themes**.
+5. Purge caches (**Site administration → Development → Purge caches**).
+6. **Live smoke-test checklist:**
+   - Check Login, Frontpage, Dashboard, Course page (both drawers), Quiz/Assignment (`incourse`), Gradebook table, and Activity Chooser modal.
+   - Toggle Light / Dark mode (Moodle 5.3+ color modes) and test mobile width.
+   - If `settings.php` was enabled, open **Appearance → Themes → `<Your Theme>`** and verify all controls render with no `[[missingstring]]` warnings.

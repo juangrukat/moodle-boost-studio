@@ -265,11 +265,17 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(Array.from(pngBytes.slice(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
 
-  it('builds all starter presets cleanly and computes line diffs', () => {
+  it('builds all starter presets cleanly, passes pre-flight checks, and computes line diffs', () => {
+    expect(STARTER_PRESETS.length).toBeGreaterThanOrEqual(11);
     for (const preset of STARTER_PRESETS) {
       const built = preset.build(DEFAULT_CONFIG.meta);
-      const preview = buildPreviewDocument('course', built, 'dark');
-      expect(preview.error).toBeNull();
+      const checks = runPreflightChecks(built);
+      const failures = checks.filter((c) => c.status === 'fail');
+      expect(failures, `Preset "${preset.id}" failed pre-flight`).toEqual([]);
+      const previewLight = buildPreviewDocument('frontpage', built, 'light');
+      const previewDark = buildPreviewDocument('course', built, 'dark');
+      expect(previewLight.error).toBeNull();
+      expect(previewDark.error).toBeNull();
     }
 
     const diff = computeLineDiff('a\nb\nc', 'a\nx\nc');

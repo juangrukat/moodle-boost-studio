@@ -51,7 +51,7 @@ Open **http://localhost:5173/**.
 ## How to Use It to Best Effect
 
 ### 1. Start From a Preset, Not a Blank Slate
-Open the **Visual** tab and pick one of the 4 starter presets (**Moodle 5 Boost Default**, **Clean University**, **Modern SaaS**, or **High-Contrast Accessible**) to establish a cohesive Light + Dark palette, typography scale, and spacing baseline in one click.
+Open the **Visual** tab and pick one of the 5 starter presets (**Moodle 5 Boost Default**, **Clean University**, **Modern SaaS**, **Corporate Enterprise**, or **High-Contrast Accessible**) to establish a cohesive Light + Dark palette, typography scale, and spacing baseline in one click.
 
 ### 2. Use **Inspect** Mode to Find the Right Lever Fast
 Click **Inspect** in the preview toolbar, then click any element in the live preview (navbar, footer, header, modal, card, button, activity badge, or table). The Studio jumps directly to the Mustache template or Visual controls responsible for it.

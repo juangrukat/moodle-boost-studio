@@ -6,7 +6,13 @@ import {
   ThemeConfig,
   WEBFONT_CATALOG,
 } from '../schema/themeConfig';
-import { bsColorContrast, getSurfaceColors, shadeColor, tintColor } from './colorMath';
+import {
+  bsColorContrast,
+  ensureReadableLink,
+  getSurfaceColors,
+  shadeColor,
+  tintColor,
+} from './colorMath';
 import { renderIconSvg } from './iconPack';
 
 export type PreviewPage =
@@ -46,12 +52,47 @@ function renderPixIcon(raw: string): string {
   return renderIconSvg(iconName, 18, alt);
 }
 
+const STUDIO_PREVIEW_PARTIALS: Record<string, string> = {
+  'theme_boost/head': `{{{ output.doctype }}}
+<html {{{ output.htmlattributes }}}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{{ output.page_title }}}</title>
+  {{{ output.standard_head_html }}}
+</head>`,
+  'core/local/toast/wrapper': '',
+  'theme_boost/primary-drawer-mobile': '',
+  'core/primarymoremenu': `<ul class="nav more-nav navbar-nav">
+  {{#primarynavitems}}
+    <li class="nav-item">
+      <a class="nav-link text-nowrap {{#isactive}}active fw-semibold{{/isactive}}" href="{{{url}}}">{{{text}}}</a>
+    </li>
+  {{/primarynavitems}}
+</ul>`,
+  'core/secondarymoremenu': `<ul class="nav nav-tabs border-0">
+  {{#secondarynavitems}}
+    <li class="nav-item">
+      <a class="nav-link {{#active}}active{{/active}}" href="#{{id}}">{{label}}</a>
+    </li>
+  {{/secondarynavitems}}
+</ul>`,
+  'core/user_menu': `<div class="usermenu d-flex align-items-center gap-2 ps-2 border-start">
+  <span class="avatar rounded-circle text-bg-primary d-inline-flex align-items-center justify-content-center fw-semibold" style="width:32px;height:32px;font-size:0.8rem;">{{userinitials}}</span>
+  <span class="small d-none d-md-inline">{{userfullname}}</span>
+</div>`,
+};
+
 export function renderMoodleMustache(
   templateKey: string,
   templates: Record<string, string>,
   context: Record<string, unknown>,
 ): { html: string; error: string | null } {
-  const resolvedTemplates = { ...DEFAULT_TEMPLATES, ...templates };
+  const resolvedTemplates = {
+    ...STUDIO_PREVIEW_PARTIALS,
+    ...DEFAULT_TEMPLATES,
+    ...templates,
+  };
   const source = resolvedTemplates[templateKey];
   if (source === undefined) {
     return { html: '', error: `Template "${templateKey}" not found.` };
@@ -251,6 +292,14 @@ export function buildPreviewCss(config: ThemeConfig, colorMode: ColorMode): stri
   const activePopoverBg = colorMode === 'light' ? t.popoverBg : d.cardBgDark;
 
   const heroSurface = getSurfaceColors(activeHeroBg);
+  const heroLink = ensureReadableLink(
+    colorMode === 'light' ? t.linkColor : d.linkColorDark,
+    activeHeroBg,
+  );
+  const headerLink = ensureReadableLink(
+    colorMode === 'light' ? t.linkColor : d.linkColorDark,
+    activeHeaderBg,
+  );
   const cardSurface = getSurfaceColors(activeCardBg);
   const drawerSurface = getSurfaceColors(activeDrawerBg);
   const headerSurface = getSurfaceColors(activeHeaderBg);
@@ -467,6 +516,10 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   --bs-body-color: ${headerSurface.text};
   --bs-heading-color: ${headerSurface.text};
   --bs-secondary-color: ${headerSurface.muted};
+  --bs-link-color: ${headerLink};
+}
+.boost-full-header a:not(.btn):not(.dropdown-item) {
+  color: ${headerLink};
 }
 .drawer-left {
   width: var(--boost-drawer-left-width);
@@ -508,6 +561,21 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   --bs-body-color: ${heroSurface.text};
   --bs-heading-color: ${heroSurface.text};
   --bs-secondary-color: ${heroSurface.muted};
+  --bs-link-color: ${heroLink};
+  --bs-link-hover-color: ${heroSurface.text};
+}
+.login-wrapper a:not(.btn):not(.dropdown-item),
+.login-wrapper .btn-link,
+.frontpage-hero a:not(.btn):not(.dropdown-item),
+.frontpage-hero .btn-link {
+  color: ${heroLink};
+}
+.login-wrapper .form-control,
+.login-wrapper .form-select,
+.frontpage-hero .form-control,
+.frontpage-hero .form-select {
+  background-color: var(--boost-card-bg);
+  color: ${cardSurface.text};
 }
 .frontpage-hero .btn-outline-secondary {
   --bs-btn-color: ${heroSurface.text};
@@ -951,15 +1019,57 @@ export function buildPreviewDocument(
     (item) => !config.boostConfig.removedPrimaryNavItems.includes(item.key),
   );
 
+  const fontUrls = Array.from(
+    new Set([getActiveWebfontUrl(config), getHeadingsWebfontUrl(config)].filter(Boolean)),
+  );
+  const webfontLinks = fontUrls
+    .map((u) => `<link rel="stylesheet" href="${u.replace(/"/g, '&quot;')}" />`)
+    .join('\n  ');
+  const customCss = buildPreviewCss(config, colorMode);
+  const interactiveTools = buildInteractiveToolsHtml(config, inspectMode);
+
+  const bannerHtml =
+    config.adminSettings.enabled &&
+    config.adminSettings.includeAnnouncementBanner &&
+    config.adminSettings.defaultBannerText.trim()
+      ? `<div class="alert alert-${config.adminSettings.defaultBannerTone} rounded-0 text-center py-2 mb-0 small" style="position:relative;z-index:1040;margin-top:${page === 'login' ? '0' : 'var(--boost-navbar-height, 60px)'};">${config.adminSettings.defaultBannerText}</div>`
+      : '';
+
+  const editSwitchHtml = config.boostConfig.hasEditSwitch
+    ? `<div class="form-check form-switch form-check-reverse mb-0 me-2 text-nowrap d-flex align-items-center gap-2"><input class="form-check-input" type="checkbox" role="switch" id="boost-edit-switch"><label class="form-check-label small" for="boost-edit-switch">Edit mode</label></div>`
+    : '';
+  const notifHtml = `<button type="button" class="btn btn-sm btn-outline-secondary rounded-circle d-inline-flex align-items-center justify-content-center" style="width:32px;height:32px;" aria-label="Notifications">${renderIconSvg('bell', 15, 'Notifications')}</button>`;
+  const standardHeadHtml = `${webfontLinks}\n  <style>${bootstrapCss}</style>\n  <style>${customCss}</style>`;
+
   const navbarLogoUrl = config.assets.compactLogoDataUrl || config.assets.logoDataUrl;
   const sharedContext = {
     sitename: config.meta.displayName || 'Moodle Academy',
-    config: { homeurl: '#home' },
+    config: { homeurl: '#home', wwwroot: '#' },
+    bodyattributes: `class="pagelayout-${page}"`,
     output: {
+      doctype: '<!doctype html>',
+      htmlattributes: `lang="en" data-bs-theme="${colorMode}"`,
+      page_title: config.meta.displayName || 'Moodle Academy',
+      standard_head_html: standardHeadHtml,
+      standard_top_of_body_html: bannerHtml,
       should_display_navbar_logo: Boolean(navbarLogoUrl),
       get_compact_logo_url: navbarLogoUrl,
+      edit_switch: editSwitchHtml,
+      colour_mode_menu: '',
+      navbar_plugin_output: notifHtml,
+      login_info: 'You are logged in as <strong>Alex Rivera</strong>',
+      standard_footer_html: '',
+      standard_end_of_body_html: interactiveTools,
+      standard_after_main_region_html: '',
+      debug_footer_html: '',
+      course_content_header: '',
+      course_content_footer: '',
+      activity_navigation: '',
+      full_header: '',
+      main_content: '',
     },
     primarymoremenu: true,
+    usermenu: true,
     primarynavitems,
     showeditswitch: config.boostConfig.hasEditSwitch,
     userinitials: 'JK',
@@ -968,6 +1078,7 @@ export function buildPreviewDocument(
 
   let bodyHtml = '';
   let renderError: string | null = null;
+  let isFullHtmlDocument = false;
 
   if (page === 'login') {
     const res = renderMoodleMustache('core/loginform', config.templates, sharedContext);
@@ -1094,15 +1205,41 @@ export function buildPreviewDocument(
       };
 
       const meta = pageMeta[page];
+      const fullHeaderRes = renderMoodleMustache('core/full_header', config.templates, {
+        hasbanner: true,
+        breadcrumbs: meta.breadcrumbs,
+        pagetitle: meta.title,
+        pagesubtitle: meta.subtitle,
+        headeraction: meta.action,
+      });
+
+      const courseIndexHtml =
+        inCourseContext && config.boostConfig.usesCourseIndex
+          ? `<div class="small text-uppercase fw-semibold text-body-secondary mb-2">Course index</div>
+             <nav class="nav flex-column gap-1">
+               <a class="nav-link py-1 px-2 rounded active bg-primary-subtle fw-semibold" href="#section-1">Week 1 — Foundations</a>
+               <a class="nav-link py-1 px-2 rounded" href="#section-2">Week 2 — Mustache &amp; BS5</a>
+               <a class="nav-link py-1 px-2 rounded" href="#section-3">Week 3 — Assessments</a>
+               <a class="nav-link py-1 px-2 rounded" href="#section-4">Week 4 — Final Project</a>
+             </nav>`
+          : '';
+
+      const sidePreBlocksHtml = `
+        <div class="card mb-3"><div class="card-body p-3"><h2 class="h6 card-title mb-2">Timeline</h2><p class="card-text small text-body-secondary mb-0">Diagnostic Quiz is due Friday at 23:59.</p></div></div>
+        <div class="card mb-3"><div class="card-body p-3"><h2 class="h6 card-title mb-2">Recently accessed</h2><p class="card-text small text-body-secondary mb-0">CS101 · DES204 · Moodle 5 Guide</p></div></div>`;
+
       const pageContext = {
         ...sharedContext,
-        hascourseindex: inCourseContext && config.boostConfig.usesCourseIndex,
-        courseindexitems: [
-          { id: '1', title: 'Week 1 — Foundations', active: true },
-          { id: '2', title: 'Week 2 — Mustache & BS5', active: false },
-          { id: '3', title: 'Week 3 — Assessments', active: false },
-          { id: '4', title: 'Week 4 — Final Project', active: false },
-        ],
+        output: {
+          ...sharedContext.output,
+          page_title: meta.title,
+          full_header: fullHeaderRes.html,
+          main_content: maincontent,
+        },
+        courseindex: courseIndexHtml,
+        courseindexopen: Boolean(courseIndexHtml),
+        hascourseindex: Boolean(courseIndexHtml),
+        secondarymoremenu: inCourseContext,
         hassecondarynav: inCourseContext,
         secondarynavitems: [
           { id: 'course', label: 'Course', active: meta.activeTab === 'course' },
@@ -1119,43 +1256,28 @@ export function buildPreviewDocument(
         hasbelowcontent: extraRegions.includes('below-content'),
         hasfootertop: extraRegions.includes('footer-top'),
         maincontent,
+        addblockbutton: '',
+        sidepreblocks: sidePreBlocksHtml,
         hasblocks: page !== 'catalog' && page !== 'kitchensink' && page !== 'overlays',
-        blocks: [
-          { title: 'Timeline', body: 'Diagnostic Quiz is due Friday at 23:59.' },
-          { title: 'Recently accessed', body: 'CS101 · DES204 · Moodle 5 Guide' },
-        ],
+        blockdraweropen: page !== 'catalog' && page !== 'kitchensink' && page !== 'overlays',
       };
       const res = renderMoodleMustache('theme_boost/drawers', config.templates, pageContext);
       bodyHtml = res.html;
       renderError = res.error;
+      isFullHtmlDocument = /<!doctype html>/i.test(bodyHtml);
     }
   }
 
-  const bannerHtml =
-    config.adminSettings.enabled &&
-    config.adminSettings.includeAnnouncementBanner &&
-    config.adminSettings.defaultBannerText.trim()
-      ? `<div class="alert alert-${config.adminSettings.defaultBannerTone} rounded-0 text-center py-2 mb-0 small" style="position:relative;z-index:1040;margin-top:${page === 'login' ? '0' : 'var(--boost-navbar-height, 60px)'};">${config.adminSettings.defaultBannerText}</div>`
-      : '';
-
-  const fontUrls = Array.from(
-    new Set([getActiveWebfontUrl(config), getHeadingsWebfontUrl(config)].filter(Boolean)),
-  );
-  const webfontLinks = fontUrls
-    .map((u) => `<link rel="stylesheet" href="${u.replace(/"/g, '&quot;')}" />`)
-    .join('\n  ');
-
-  const customCss = buildPreviewCss(config, colorMode);
-  const interactiveTools = buildInteractiveToolsHtml(config, inspectMode);
+  if (isFullHtmlDocument) {
+    return { htmlDoc: bodyHtml, error: renderError };
+  }
 
   const htmlDoc = `<!doctype html>
 <html lang="en" data-bs-theme="${colorMode}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  ${webfontLinks}
-  <style>${bootstrapCss}</style>
-  <style>${customCss}</style>
+  ${standardHeadHtml}
 </head>
 <body class="pagelayout-${page}">
   ${bannerHtml}

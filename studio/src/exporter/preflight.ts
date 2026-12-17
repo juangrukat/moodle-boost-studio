@@ -149,5 +149,16 @@ export function runPreflightChecks(config: ThemeConfig): PreflightCheck[] {
         : 'All bundled images are lightweight',
   });
 
+  // 6. Moodle 5+ core_scss compiler guard: external @import url(...) throws in scssphp
+  const hasExternalImport = /@import\s+url\s*\(/i.test(config.postScss);
+  checks.push({
+    id: 'scss-import-guard',
+    label: 'Moodle 5+ core_scss compatibility',
+    status: hasExternalImport ? 'fail' : 'pass',
+    detail: hasExternalImport
+      ? 'Remove @import url(...) from raw post.scss — Moodle core_scss throws "file not found" on external imports. Use Assets > Webfont (injected via db/hooks.php) instead.'
+      : 'No incompatible @import url(...) directives in raw SCSS',
+  });
+
   return checks;
 }

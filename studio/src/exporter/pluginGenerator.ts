@@ -11,7 +11,7 @@ import {
   getActiveWebfontUrl,
   getHeadingsWebfontUrl,
 } from '../preview/mustacheEngine';
-import { getSurfaceColors } from '../preview/colorMath';
+import { bsColorContrast, ensureReadableLink, getSurfaceColors } from '../preview/colorMath';
 import { ICON_PACK, renderIconSvg } from '../preview/iconPack';
 
 export interface GeneratedFile {
@@ -69,11 +69,15 @@ $body-color: ${t.bodyColor};
 $link-color: ${t.linkColor};
 $drawer-bg: ${t.drawerBg};
 
-// Dark mode tokens (Bootstrap 5.3 / Moodle 5+)
+// Dark mode tokens (Bootstrap 5.3 + Moodle 5.3 colour-mode.scss)
 $body-bg-dark: ${d.bodyBgDark};
 $body-color-dark: ${d.bodyColorDark};
 $link-color-dark: ${d.linkColorDark};
 $border-color-dark: ${d.borderColorDark};
+$dark-surface-page: ${d.bodyBgDark};
+$dark-surface-raised: ${d.cardBgDark};
+$dark-surface-recessed: ${d.drawerBgDark};
+$login-layout-left-bg: ${t.loginBg};
 
 // Component-level Bootstrap 5 tokens
 $card-bg: ${t.cardBg};
@@ -129,24 +133,21 @@ $activity-icon-administration-bg: ${t.activityAdministrationBg};
 export function generatePostScss(config: ThemeConfig): string {
   const t = config.tokens;
   const d = config.darkTokens;
-  const fontUrls = Array.from(
-    new Set([getActiveWebfontUrl(config), getHeadingsWebfontUrl(config)].filter(Boolean)),
-  );
-  const webfontImport =
-    fontUrls.length > 0
-      ? `${fontUrls.map((u) => `@import url("${u}");`).join('\n')}\n\n`
-      : '';
   const navShadowRule = t.navbarShadow
     ? '    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);\n'
     : '';
   const layoutStyleCss = buildLayoutStyleCss(config).trim();
 
-  // Surface-aware foreground/muted text pairs for nested containers
+  // Surface-aware foreground/muted/link pairs for nested containers
   const heroSurface = getSurfaceColors(t.loginBg);
   const headerSurface = getSurfaceColors(t.headerBannerBg);
   const cardSurface = getSurfaceColors(t.cardBg);
   const drawerSurface = getSurfaceColors(t.drawerBg);
+  const dropdownSurface = getSurfaceColors(t.dropdownBg);
+  const heroLink = ensureReadableLink(t.linkColor, t.loginBg);
+  const headerLink = ensureReadableLink(t.linkColor, t.headerBannerBg);
   const heroDarkSurface = getSurfaceColors(d.loginBgDark);
+  const heroDarkLink = ensureReadableLink(d.linkColorDark, d.loginBgDark);
   const cardDarkSurface = getSurfaceColors(d.cardBgDark);
   const drawerDarkSurface = getSurfaceColors(d.drawerBgDark);
 
@@ -165,13 +166,67 @@ body.boost-high-contrast {
 `
       : '';
 
-  const baseRules = `${webfontImport}// Post-SCSS overrides for Moodle 5+ Boost child theme (${config.meta.slug})
-// Appended after Bootstrap 5 and Moodle Boost compilation.
+  const primaryIconInvert =
+    bsColorContrast(t.primary) === '#ffffff'
+      ? `.btn-primary img.icon[src*="lucide/"],\n.text-bg-primary img.icon[src*="lucide/"] {\n    filter: brightness(0) invert(1);\n}\n`
+      : '';
+  const navbarIconInvert =
+    bsColorContrast(t.navbarBg) === '#ffffff'
+      ? `.navbar.fixed-top img.icon[src*="lucide/"] {\n    filter: brightness(0) invert(1);\n}\n`
+      : '';
+  const drawerIconInvert =
+    bsColorContrast(t.drawerBg) === '#ffffff'
+      ? `.drawer img.icon[src*="lucide/"] {\n    filter: brightness(0) invert(1);\n}\n`
+      : '';
 
-.navbar.fixed-top {
-    background-color: ${t.navbarBg};
+  const baseRules = `// Post-SCSS overrides for Moodle 5+ Boost child theme (${config.meta.slug})
+// Appended after Bootstrap 5 and Moodle Boost compilation.
+// External Google Fonts are injected via db/hooks.php (<link rel="stylesheet">) for Moodle core_scss compatibility.
+
+// Keep Studio static flex sidebars visible inline instead of Boost's off-screen fixed drawer
+.drawer.studio-drawer-static {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    visibility: visible !important;
+    transform: none !important;
+    height: auto !important;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+// Moodle {{#pix}} lucide/* renders <img class="icon"> — normalize spacing and auto-invert on dark surfaces
+img.icon[src*="lucide/"] {
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0 !important;
+    vertical-align: -0.125em;
+}
+.badge img.icon[src*="lucide/"],
+.btn-sm img.icon[src*="lucide/"] {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+.text-bg-dark img.icon[src*="lucide/"],
+.text-bg-danger img.icon[src*="lucide/"],
+.text-bg-success img.icon[src*="lucide/"],
+.text-white img.icon[src*="lucide/"],
+[data-bs-theme="dark"] img.icon[src*="lucide/"] {
+    filter: brightness(0) invert(1);
+}
+${primaryIconInvert}${navbarIconInvert}${drawerIconInvert}
+
+.navbar.fixed-top,
+.navbar.fixed-top.bg-body {
+    background-color: ${t.navbarBg} !important;
     color: ${t.navbarColor};
 ${navShadowRule}}
+.navbar.fixed-top .navbar-brand,
+.navbar.fixed-top .nav-link,
+.navbar.fixed-top .moremenu .nav-link {
+    color: ${t.navbarColor};
+}
 
 #page-header.boost-full-header {
     background-color: ${t.headerBannerBg};
@@ -179,6 +234,10 @@ ${navShadowRule}}
     --bs-body-color: ${headerSurface.text};
     --bs-heading-color: ${headerSurface.text};
     --bs-secondary-color: ${headerSurface.muted};
+    --bs-link-color: ${headerLink};
+    a:not(.btn):not(.dropdown-item) {
+        color: ${headerLink};
+    }
 }
 
 .drawer,
@@ -204,12 +263,49 @@ ${navShadowRule}}
     --bs-body-color: ${heroSurface.text};
     --bs-heading-color: ${heroSurface.text};
     --bs-secondary-color: ${heroSurface.muted};
+    --bs-link-color: ${heroLink};
+    --bs-link-hover-color: ${heroSurface.text};
+    a:not(.btn):not(.dropdown-item),
+    .btn-link,
+    .login-languagemenu .btn,
+    .login-cookiesnotice .btn {
+        color: ${heroLink};
+    }
+    a:not(.btn):not(.dropdown-item):hover,
+    .btn-link:hover,
+    .login-languagemenu .btn:hover,
+    .login-cookiesnotice .btn:hover {
+        color: ${heroSurface.text};
+    }
+    .form-control,
+    .form-select {
+        background-color: ${t.cardBg};
+        color: ${cardSurface.text};
+        border-color: ${t.inputBorderColor};
+    }
+    .form-control::placeholder {
+        color: ${cardSurface.muted};
+    }
+    .dropdown-menu {
+        background-color: ${t.dropdownBg};
+        color: ${dropdownSurface.text};
+        --bs-dropdown-link-color: ${dropdownSurface.text};
+    }
 }
 
-// Dark mode surface overrides (Moodle 5+ color modes)
+// Dark mode surface overrides (Moodle 5.3+ color modes & --mds-* Design System)
 [data-bs-theme="dark"] {
-    .navbar.fixed-top {
-        background-color: ${d.navbarBgDark};
+    --mds-bg-surface-default: ${d.cardBgDark};
+    --mds-bg-surface-subtle: ${d.drawerBgDark};
+    --mds-text-default: ${d.bodyColorDark};
+    --mds-border-default: ${d.borderColorDark};
+    .navbar.fixed-top,
+    .navbar.fixed-top.bg-body {
+        background-color: ${d.navbarBgDark} !important;
+        color: ${d.navbarColorDark};
+    }
+    .navbar.fixed-top .navbar-brand,
+    .navbar.fixed-top .nav-link {
         color: ${d.navbarColorDark};
     }
     .drawer,
@@ -235,6 +331,20 @@ ${navShadowRule}}
         --bs-body-color: ${heroDarkSurface.text};
         --bs-heading-color: ${heroDarkSurface.text};
         --bs-secondary-color: ${heroDarkSurface.muted};
+        --bs-link-color: ${heroDarkLink};
+        --bs-link-hover-color: ${heroDarkSurface.text};
+        a:not(.btn):not(.dropdown-item),
+        .btn-link,
+        .login-languagemenu .btn,
+        .login-cookiesnotice .btn {
+            color: ${heroDarkLink};
+        }
+        .form-control,
+        .form-select {
+            background-color: ${d.cardBgDark};
+            color: ${cardDarkSurface.text};
+            border-color: ${d.borderColorDark};
+        }
     }
 }
 ${layoutStyleCss ? `\n// Layout & style variants\n${layoutStyleCss}\n` : ''}${jsCss}`;
@@ -528,6 +638,62 @@ class provider implements \\core_privacy\\local\\metadata\\null_provider {
      */
     public static function get_reason(): string {
         return 'privacy:metadata';
+    }
+}
+`;
+}
+
+function generateHooksPhp(slug: string): string {
+  return `<?php
+// This file is part of Moodle - http://moodle.org/
+
+defined('MOODLE_INTERNAL') || die();
+
+$callbacks = [
+    [
+        'hook' => \\core\\hook\\output\\before_standard_head_html_generation::class,
+        'callback' => [\\theme_${slug}\\hook_callbacks::class, 'before_standard_head_html_generation'],
+    ],
+];
+`;
+}
+
+function generateHookCallbacksPhp(slug: string, fontUrls: string[]): string {
+  const linkLines = [
+    `<link rel="preconnect" href="https://fonts.googleapis.com">`,
+    `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
+    ...fontUrls.map((url) => `<link rel="stylesheet" href="${url}">`),
+  ]
+    .map((line) => `            '${phpEscapeSingle(line)}' . "\\n"`)
+    .join("\n            . ");
+
+  return `<?php
+// This file is part of Moodle - http://moodle.org/
+
+namespace theme_${slug};
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Moodle 5+ Hook callbacks for theme_${slug}.
+ */
+class hook_callbacks {
+    /**
+     * Injects configured Google Fonts stylesheet links into <head> when this theme is active.
+     *
+     * @param \\core\\hook\\output\\before_standard_head_html_generation $hook
+     * @return void
+     */
+    public static function before_standard_head_html_generation(
+        \\core\\hook\\output\\before_standard_head_html_generation $hook
+    ): void {
+        global $PAGE;
+        if (!isset($PAGE) || !($PAGE instanceof \\moodle_page) || $PAGE->theme->name !== '${slug}') {
+            return;
+        }
+        $hook->add_html(
+${linkLines}
+        );
     }
 }
 `;
@@ -931,6 +1097,16 @@ ${extraAdminStrings.join('\n')}
 
   if (hasAdminSettings) {
     files.push({ path: `${slug}/settings.php`, content: generateSettingsPhp(config) });
+  }
+  const fontUrls = Array.from(
+    new Set([getActiveWebfontUrl(config), getHeadingsWebfontUrl(config)].filter(Boolean)),
+  );
+  if (fontUrls.length > 0) {
+    files.push({ path: `${slug}/db/hooks.php`, content: generateHooksPhp(slug) });
+    files.push({
+      path: `${slug}/classes/hook_callbacks.php`,
+      content: generateHookCallbacksPhp(slug, fontUrls),
+    });
   }
   if (config.boostConfig.includeEditorSheet) {
     files.push({ path: `${slug}/style/editor.css`, content: generateEditorCss(config) });

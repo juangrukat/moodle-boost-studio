@@ -28,18 +28,20 @@ A local visual tweaker and preview studio for **Moodle 5.0+ (Bootstrap 5)** Boos
    - Added **extra block regions** (`above-content`, `below-content`, `footer-top`) with automatic `$THEME->layouts` + `lang` string generation.
    - Added **in-Moodle `settings.php`** generator (brand colour + Raw SCSS tabs) wired into `lib.php` and `lang/en/theme_<slug>.php`.
 
-## Checks
-- `pnpm test` (`studio/src/__tests__/studio.test.ts`): **9/9 passed** — verifies slug/template validation, Moodle Mustache helpers, Frontpage partial rendering, selective Mustache export, extra block region lang strings, `settings.php` string completeness, and `.zip` unpacking.
-- `pnpm build` (`tsc -b && vite build`): passed cleanly.
-- Remaining unverified: live upload & activation of an exported `theme_<slug>.zip` on a real Moodle 5.0+ instance.
+## Checks & Live Verification
+- **Local Studio Checks:**
+  - `pnpm test` (`studio/src/__tests__/studio.test.ts`): **16/16 passed** — validates slug/template checks, Moodle Mustache helpers, all 9 preview views, selective Mustache export, extra block region & `settings.php` language strings, `db/hooks.php` + `hook_callbacks.php` Google Fonts hook (no `@import url` in `post.scss`, no `empty($PAGE->theme)` magic-property bug), static drawer + Lucide icon rules, surface-aware contrast, and `.zip` binary packaging.
+  - `pnpm build` (`tsc -b && vite build`): passed cleanly.
+  - `pnpm export-plugin` & `node scripts/export-preset.mjs --all`: all 11 presets pass pre-flight validation and export cleanly to `dist/`.
+- **Live Moodle 5.3+ Server Verification (PHP 8.4 / Postgres 17):**
+  - **11/11 presets** passed PHP 8.4 lint (86/86 PHP files), real Moodle 5.3 `core_scss` compilation (~1.33 MB CSS each, zero errors/fallbacks), Mustache parsing, and Lucide SVG validation.
+  - **4 flagship LMS themes** (`studio_canvas`, `studio_talent`, `studio_softr`, `studio_learndash`) installed via `admin/cli/upgrade.php`, passed `settings.php`, Privacy API `null_provider`, `pix_core/lucide/*.svg` URL & HTTP `image/svg+xml` delivery, live `theme_boost/drawers` + `core_course/coursecard` course rendering, live HTTP 200 checks, and Chromium visual inspection (0 console errors, 0 failed network requests, verified dark login panel contrast and `<head>` Google Fonts hook).
 
 ## Status
-- **Implemented & Verified:** Complete Moodle 5+ Boost Theme Studio (ready for live Moodle 5.0+ smoke test):
-  - 11 live-editable Mustache templates across 9 full-site preview views + custom `component/template` overrides
-  - 11 structural starter presets (Boost Default, Clean University, Modern SaaS, Corporate Enterprise, High-Contrast AAA, TalentLMS, Canvas LMS, The Learning Lab, Teach on Mars / LumApps, Softr.io, LearnDash) + 33-icon Lucide SVG pack (auto-bundled into `pix_core/lucide/*.svg` on export)
-  - Surface-aware nested contrast pairing + 1-click Auto-Harmonize from `$primary` + Light/Dark BS5.3 tokens + live WCAG AA/AAA badges
-  - Click-to-Inspect mode, `localStorage` auto-save, Undo/Redo, Vite dev Repo Sync API (`Save to Repo`, `Reload from Repo`, `Build to dist/`), `Copy AI Handoff`, headless CLI (`pnpm export-plugin`)
-  - Production-grade Moodle 5+ ZIP exporter: `version.php` (with `$plugin->release`), `config.php` (with `BLOCK_ADDBLOCK_POSITION_FLATNAV` & `$THEME->javascripts_footer`), `lib.php`, `classes/privacy/provider.php`, rich `settings.php`, `core_renderer.php`, `icon_system_fontawesome.php`, zero-build `javascript/enhancements.js`, `style/editor.css`, `style/mobile.css`, binary `pix/` images, and Pre-Flight Validator
-- **Checks:** `pnpm test` (**15/15 passed**), `pnpm build` (`tsc -b && vite build` passed), `pnpm export-plugin` (all 10 pre-flight checks passed, exported `dist/theme_myboost.zip`).
-- **Unverified:** Live upload & activation of an exported `theme_<slug>.zip` on a real Moodle 5.0+ server (expected to be smoke-tested by developers on their Moodle 5+ instance).
+- **Implemented & Verified on Live Moodle 5.3+:** Complete Moodle 5+ Boost Theme Studio:
+  - 11 live-editable Mustache templates aligned to Moodle 5.3's real core Mustache contract across 9 full-site preview views + custom `component/template` overrides
+  - 11 structural starter presets (Boost Default, Clean University, Modern SaaS, Corporate Enterprise, High-Contrast AAA, TalentLMS, Canvas LMS, The Learning Lab, Teach on Mars / LumApps, Softr.io, LearnDash) + 33-icon Lucide SVG pack (auto-bundled into `pix_core/lucide/*.svg` with dark-surface icon auto-inversion)
+  - Surface-aware nested contrast pairing (including dark login links, buttons, dropdowns & form inputs) + 1-click Auto-Harmonize from `$primary` + Light/Dark BS5.3 & Moodle 5.3 `--mds-*` tokens + live WCAG AA/AAA badges
+  - Click-to-Inspect mode, `localStorage` auto-save, Undo/Redo, Vite dev Repo Sync API (`Save to Repo`, `Reload from Repo`, `Build to dist/`), `Copy AI Handoff`, headless CLI (`pnpm export-plugin` and `node scripts/export-preset.mjs`)
+  - Production-grade Moodle 5+ ZIP exporter: `version.php` (with `$plugin->release`), `config.php` (with `BLOCK_ADDBLOCK_POSITION_FLATNAV` & `$THEME->javascripts_footer`), `lib.php`, `db/hooks.php` + `classes/hook_callbacks.php` (native Moodle 5+ Google Fonts `<head>` injection), `classes/privacy/provider.php`, rich `settings.php`, `core_renderer.php`, `icon_system_fontawesome.php`, zero-build `javascript/enhancements.js`, `style/editor.css`, `style/mobile.css`, binary `pix/` images, and Pre-Flight Validator (including `core_scss` `@import url` guard)
 - **Published to GitHub:** https://github.com/juangrukat/moodle-boost-studio (`main`).

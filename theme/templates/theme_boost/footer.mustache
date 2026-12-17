@@ -1,16 +1,16 @@
 {{!
     @template theme_boost/footer
 
-    Moodle 5+ Boost footer (Bootstrap 5).
-    Customize columns, support links, and branding notice here.
+    Moodle 5.3+ Boost footer (Bootstrap 5).
+    Preserves standard_footer_html and standard_end_of_body_html so Moodle JS loads cleanly.
 }}
 <footer id="page-footer" class="footer-popover border-top mt-4 py-4">
     <div class="container-fluid px-4">
         <div class="row g-3 align-items-center">
             <div class="col-md-6">
                 <div class="fw-semibold">{{{ sitename }}}</div>
-                <div class="small text-body-secondary">
-                    {{#str}} loggedinas, core {{/str}} <strong>{{userfullname}}</strong>
+                <div class="small text-body-secondary logininfo">
+                    {{{ output.login_info }}}
                 </div>
             </div>
             <div class="col-md-6 text-md-end small">
@@ -18,6 +18,15 @@
                 <a href="#privacy" class="me-3 text-decoration-none">{{#str}} dataretentionsummary, core {{/str}}</a>
                 <a href="#accessibility" class="text-decoration-none">{{#str}} accessibility, core {{/str}}</a>
             </div>
+        </div>
+        <div class="small text-body-secondary mt-2">
+            {{{ output.standard_footer_html }}}
+            {{{ output.standard_end_of_body_html }}}
+        </div>
+    </div>
+    <div class="footer-content-debugging footer-dark bg-dark text-light">
+        <div class="container-fluid footer-dark-inner">
+            {{{ output.debug_footer_html }}}
         </div>
     </div>
 </footer>

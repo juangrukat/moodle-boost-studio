@@ -242,12 +242,18 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(byPath.has('fullboost/classes/output/core_renderer.php')).toBe(true);
     expect(byPath.has('fullboost/classes/output/icon_system_fontawesome.php')).toBe(true);
     expect(byPath.has('fullboost/classes/privacy/provider.php')).toBe(true);
+    expect(byPath.has('fullboost/db/hooks.php')).toBe(true);
+    expect(byPath.has('fullboost/classes/hook_callbacks.php')).toBe(true);
     expect(byPath.has('fullboost/javascript/enhancements.js')).toBe(true);
     expect(byPath.has('fullboost/amd/src/enhancements.js')).toBe(true);
 
-    // Check dark tokens, webfont import, pluginfile handler, and every settings.php lang string
+    // Check dark tokens, webfont Moodle 5+ hook injection (no @import url in post.scss), pluginfile handler
     expect(byPath.get('fullboost/scss/pre.scss')!.content).toContain('$body-bg-dark: #0a0d12;');
-    expect(byPath.get('fullboost/scss/post.scss')!.content).toContain('fonts.googleapis.com');
+    expect(byPath.get('fullboost/scss/post.scss')!.content).not.toContain('@import url(');
+    expect(byPath.get('fullboost/classes/hook_callbacks.php')!.content).toContain('fonts.googleapis.com');
+    expect(byPath.get('fullboost/classes/hook_callbacks.php')!.content).toContain('$PAGE instanceof \\moodle_page');
+    expect(byPath.get('fullboost/classes/hook_callbacks.php')!.content).not.toContain('empty($PAGE->theme)');
+    expect(byPath.get('fullboost/db/hooks.php')!.content).toContain('before_standard_head_html_generation');
     expect(byPath.get('fullboost/lib.php')!.content).toContain('function theme_fullboost_pluginfile');
     expect(byPath.get('fullboost/config.php')!.content).toContain("unaddableblocks = 'navigation,settings'");
     expect(byPath.get('fullboost/config.php')!.content).toContain("editor_sheets = ['editor']");
@@ -372,5 +378,22 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(checks.some((c) => c.status === 'fail')).toBe(false);
     const preview = buildPreviewDocument('frontpage', corp, 'light');
     expect(preview.htmlDoc).toContain('--bs-secondary-color: ' + darkHero.muted);
+  });
+
+  it('guards against @import url(...) in raw postScss and emits Moodle 5.3 static drawer & Lucide icon rules', () => {
+    const badImport = mergeWithDefaults({
+      postScss: '@import url("https://fonts.googleapis.com/css2?family=Inter");',
+    });
+    const failed = runPreflightChecks(badImport).find((c) => c.id === 'scss-import-guard');
+    expect(failed?.status).toBe('fail');
+
+    for (const preset of STARTER_PRESETS) {
+      const cfg = preset.build(DEFAULT_CONFIG.meta);
+      const files = generatePluginFiles(cfg);
+      const postScss = files.find((f) => f.path.endsWith('/scss/post.scss'))!.content;
+      expect(postScss, `Preset ${preset.id} leaked @import url`).not.toMatch(/@import\s+url\s*\(/i);
+      expect(postScss).toContain('.drawer.studio-drawer-static');
+      expect(postScss).toContain('img.icon[src*="lucide/"]');
+    }
   });
 });

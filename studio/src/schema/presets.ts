@@ -511,6 +511,15 @@ a {
     font-size: 1rem;
     line-height: 1;
 }
+.canvas-global-rail img.icon[src*="lucide/"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 0 !important;
+    filter: brightness(0) invert(1);
+}
+.canvas-rail-item.active img.icon[src*="lucide/"] {
+    filter: none !important;
+}
 .canvas-topbar {
     background-color: var(--bs-body-bg);
 }

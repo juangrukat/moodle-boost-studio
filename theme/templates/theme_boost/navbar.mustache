@@ -1,51 +1,48 @@
 {{!
     @template theme_boost/navbar
 
-    Moodle 5+ Boost top navigation bar (Bootstrap 5).
-    Edit this template to customize branding, nav items, or utility controls.
+    Moodle 5.3+ Boost top navigation bar (Bootstrap 5).
+    Drop-in compatible with real Moodle 5+ core context and live Studio preview.
 }}
-<nav class="navbar fixed-top navbar-expand boost-navbar border-bottom" aria-label="{{#str}} sitenavigation, core {{/str}}">
+<nav class="navbar fixed-top bg-body navbar-expand boost-navbar border-bottom" aria-label="{{#str}} sitemenubar, admin {{/str}}">
     <div class="container-fluid px-3">
-        <a href="{{{ config.homeurl }}}" class="navbar-brand d-flex align-items-center fw-semibold gap-2">
+        <button class="navbar-toggler aabtn d-block d-md-none px-1 my-1 border-0" data-toggler="drawers" data-action="toggle" data-target="theme_boost-drawers-primary">
+            <span class="navbar-toggler-icon"></span>
+            <span class="visually-hidden">{{#str}} sidepanel, core {{/str}}</span>
+        </button>
+
+        <a href="{{{ config.homeurl }}}" class="navbar-brand d-none d-md-flex align-items-center fw-semibold gap-2 m-0 me-4 p-0 aabtn">
             {{#output.should_display_navbar_logo}}
-                <img src="{{output.get_compact_logo_url}}" class="logo" alt="{{sitename}}" height="30">
+                <img src="{{output.get_compact_logo_url}}" class="logo me-1" alt="{{sitename}}" height="30">
             {{/output.should_display_navbar_logo}}
             {{^output.should_display_navbar_logo}}
-                <span class="badge text-bg-primary rounded-2 px-2 py-1">M</span>
-                <span>{{{ sitename }}}</span>
+                {{{ sitename }}}
             {{/output.should_display_navbar_logo}}
         </a>
 
         {{#primarymoremenu}}
             <div class="primary-navigation">
-                <ul class="nav more-nav navbar-nav">
-                    {{#primarynavitems}}
-                        <li class="nav-item">
-                            <a class="nav-link text-nowrap {{#isactive}}active fw-semibold{{/isactive}}" href="{{{url}}}">
-                                {{{text}}}
-                            </a>
-                        </li>
-                    {{/primarynavitems}}
-                </ul>
+                {{> core/primarymoremenu}}
             </div>
         {{/primarymoremenu}}
 
-        <div id="usernavigation" class="navbar-nav ms-auto d-flex align-items-center gap-2">
-            {{#showeditswitch}}
-                <div class="form-check form-switch form-check-reverse mb-0 me-2 text-nowrap">
-                    <input class="form-check-input" type="checkbox" role="switch" id="boost-edit-switch">
-                    <label class="form-check-label small" for="boost-edit-switch">{{#str}} editmode, core {{/str}}</label>
+        <div id="usernavigation" class="navbar-nav ms-auto h-100 d-flex align-items-center gap-2">
+            {{#output.search_box}}
+                {{{ output.search_box }}}
+            {{/output.search_box}}
+            {{#output.colour_mode_menu}}
+                {{{ . }}}
+            {{/output.colour_mode_menu}}
+            {{{ output.edit_switch }}}
+            {{#output.navbar_plugin_output}}
+                {{{ . }}}
+            {{/output.navbar_plugin_output}}
+            {{#usermenu}}
+                <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
+                    {{> core/user_menu }}
                 </div>
-            {{/showeditswitch}}
-            <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" aria-label="{{#str}} notifications, core {{/str}}">
-                {{#pix}} i/notifications, core, Notifications {{/pix}}
-            </button>
-            <div class="usermenu d-flex align-items-center gap-2 ps-2 border-start">
-                <span class="avatar rounded-circle text-bg-primary d-inline-flex align-items-center justify-content-center fw-semibold" style="width:32px;height:32px;font-size:0.8rem;">
-                    {{userinitials}}
-                </span>
-                <span class="small d-none d-md-inline">{{userfullname}}</span>
-            </div>
+            {{/usermenu}}
         </div>
     </div>
 </nav>
+{{> theme_boost/primary-drawer-mobile }}

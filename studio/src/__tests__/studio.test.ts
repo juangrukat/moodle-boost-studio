@@ -241,6 +241,8 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(byPath.has('fullboost/style/mobile.css')).toBe(true);
     expect(byPath.has('fullboost/classes/output/core_renderer.php')).toBe(true);
     expect(byPath.has('fullboost/classes/output/icon_system_fontawesome.php')).toBe(true);
+    expect(byPath.has('fullboost/classes/privacy/provider.php')).toBe(true);
+    expect(byPath.has('fullboost/javascript/enhancements.js')).toBe(true);
     expect(byPath.has('fullboost/amd/src/enhancements.js')).toBe(true);
 
     // Check dark tokens, webfont import, pluginfile handler, and every settings.php lang string
@@ -249,6 +251,10 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
     expect(byPath.get('fullboost/lib.php')!.content).toContain('function theme_fullboost_pluginfile');
     expect(byPath.get('fullboost/config.php')!.content).toContain("unaddableblocks = 'navigation,settings'");
     expect(byPath.get('fullboost/config.php')!.content).toContain("editor_sheets = ['editor']");
+    expect(byPath.get('fullboost/config.php')!.content).toContain("javascripts_footer = ['enhancements']");
+    expect(byPath.get('fullboost/config.php')!.content).toContain('BLOCK_ADDBLOCK_POSITION_FLATNAV');
+    expect(byPath.get('fullboost/version.php')!.content).toContain("$plugin->release   = '1.0.0';");
+    expect(byPath.get('fullboost/lang/en/theme_fullboost.php')!.content).toContain("$string['privacy:metadata']");
 
     const settingsPhp = byPath.get('fullboost/settings.php')!.content;
     const langPhp = byPath.get('fullboost/lang/en/theme_fullboost.php')!.content;
@@ -280,10 +286,12 @@ describe('Moodle 5+ plugin generator & zip packager', () => {
       expect(previewDash.error).toBeNull();
     }
 
-    // Verify structural Mustache template overrides export into plugin ZIP for LMS presets
+    // Verify structural Mustache template overrides & referenced Lucide SVGs export into plugin ZIP
     const canvas = STARTER_PRESETS.find((p) => p.id === 'canvas-lms')!.build(DEFAULT_CONFIG.meta);
     const canvasFiles = generatePluginFiles(canvas).map((f) => f.path);
     expect(canvasFiles).toContain('myboost/templates/theme_boost/drawers.mustache');
+    expect(canvasFiles).toContain('myboost/pix_core/lucide/calendar.svg');
+    expect(canvasFiles).toContain('myboost/pix_core/lucide/inbox.svg');
 
     const softr = STARTER_PRESETS.find((p) => p.id === 'softr')!.build(DEFAULT_CONFIG.meta);
     const softrFiles = generatePluginFiles(softr).map((f) => f.path);

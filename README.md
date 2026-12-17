@@ -16,9 +16,9 @@ Customizing Moodle's default **Boost** theme usually forces an uncomfortable cho
 
 ### What You Can Customize
 - **Mustache Templates (Maximum Flexibility):** Live-edit 11 built-in Moodle 5+ templates (`theme_boost/navbar`, `footer`, `drawers`, `frontpage`, `core/full_header`, `loginform`, `modal`, `core_course/coursecard`, `coursecatalog`, `mod_quiz/attempt_summary`, `gradereport_user/user_report`) or add any custom `component/template` override. Only modified/new templates are exported so untouched core templates stay upgrade-safe.
-- **Bootstrap 5 & Boost 5 Design Tokens:** Brand & semantic colors, dedicated **Dark Mode** (`[data-bs-theme="dark"]`) palette, cards, buttons, inputs, tables, modals/dropdowns/popovers/tooltips, typography (separate body, headings, and monospace fonts), spacing density (`$spacer`), focus rings, drawer/content widths, and Moodle 5+ activity icon purpose colors.
+- **Bootstrap 5 & Boost 5 Design Tokens:** Brand & semantic colors, **surface-aware nested contrast** (cards inside dark heroes automatically get readable text), 1-click **Auto-Harmonize from `$primary`**, dedicated **Dark Mode** (`[data-bs-theme="dark"]`) palette, cards, buttons, inputs, tables, modals/dropdowns/popovers/tooltips, typography (separate body, headings, and monospace fonts), spacing density (`$spacer`), focus rings, drawer/content widths, and Moodle 5+ activity icon purpose colors.
 - **One-Click Layout & Style Variants:** Centered / Split-Screen / Frosted Glass login pages, Course section card/accent/compact styles, Activity icon shapes, Secondary nav tabs/pills, and breadcrumb toggles.
-- **Branding Assets, PHP & JS Extensions:** Bundle binary images into `pix/` (logo, compact logo, favicon, login background, screenshot), Google Fonts, a **33-icon Lucide-style SVG Icon Pack** usable via `{{#pix}} lucide/<name>, core {{/pix}}` (browseable & one-click copyable under **Assets**), `config.php` flags & extra block regions, rich in-Moodle `settings.php` (with `pluginfile` handler), `core_renderer.php`, `icon_system_fontawesome.php`, interactive `amd/src/enhancements.js` (Focus Mode, Accessibility Bar, Back-to-top), TinyMCE `style/editor.css`, and Moodle App `style/mobile.css`.
+- **Production-Ready Plugin Packaging:** Automatically bundles binary images into `pix/` (logo, compact logo, favicon, login background, screenshot), auto-bundles every referenced `lucide/<name>` SVG into `pix_core/lucide/<name>.svg`, exports Google Fonts, `config.php` flags & extra block regions, Moodle Privacy API `classes/privacy/provider.php` (`null_provider`), rich in-Moodle `settings.php` (with `pluginfile` handler), `core_renderer.php`, `icon_system_fontawesome.php`, zero-build executable `javascript/enhancements.js` (plus `amd/src/enhancements.js` source), TinyMCE `style/editor.css`, and Moodle App `style/mobile.css`.
 
 ---
 
@@ -69,7 +69,7 @@ Open **http://localhost:5173/**.
 ## How to Use It to Best Effect
 
 ### 1. Start From a Preset, Not a Blank Slate
-Open the **Visual** tab and pick from **11 starter presets** — including **Clean University**, **Modern SaaS**, **Corporate Enterprise**, **High-Contrast Accessible**, plus drastic LMS/app-inspired themes modeled on **TalentLMS**, **Canvas LMS**, **The Learning Lab**, **Teach on Mars (LumApps)**, **Softr.io**, and **LearnDash** — to establish a complete Light + Dark palette, typography, layout variant, and custom SCSS baseline in one click.
+Open the **Visual** tab and pick from **11 structural starter presets** — **Moodle 5 Boost Default**, **Clean University**, **Modern SaaS**, **Corporate Enterprise**, **High-Contrast Accessible (WCAG AAA)**, plus 6 LMS/app-inspired layouts (**TalentLMS**, **Canvas LMS**, **The Learning Lab**, **Teach on Mars / LumApps**, **Softr.io**, and **LearnDash**) — or pick a single `$primary` brand color and click **Auto-Harmonize from `$primary`** to generate a WCAG-verified Light + Dark palette automatically.
 
 ### 2. Use **Inspect** Mode to Find the Right Lever Fast
 Click **Inspect** in the preview toolbar, then click any element in the live preview (navbar, footer, header, modal, card, button, activity badge, or table). The Studio jumps directly to the Mustache template or Visual controls responsible for it.
@@ -105,6 +105,29 @@ This studio is built to work hand-in-hand with AI coding tools:
 - `docs/screenshots/` — Studio screenshots used in this README.
 
 ---
+
+## What Gets Exported in `theme_<slug>.zip`
+
+```text
+<slug>/
+├── version.php                          # Moodle 5.0+ version, release & Boost dependency
+├── config.php                           # Parents, layouts, block regions, flags, JS & SCSS hooks
+├── lib.php                              # Pre/Post SCSS loaders + pluginfile handler
+├── settings.php                         # Optional in-Moodle admin UI (brand color, logos, banner, footer, SCSS)
+├── classes/
+│   ├── privacy/provider.php             # Moodle Privacy API null_provider
+│   └── output/                          # Optional core_renderer.php & icon_system_fontawesome.php
+├── javascript/enhancements.js           # Zero-build executable Focus Mode, Back-to-top, A11y JS
+├── amd/src/enhancements.js              # Optional ES module source for Moodle Grunt workflows
+├── lang/en/theme_<slug>.php             # Auto-matched language strings (zero [[missingstring]] errors)
+├── scss/
+│   ├── pre.scss                         # Bootstrap 5 + Moodle 5+ light & dark SCSS variables
+│   └── post.scss                        # Surface-aware contrast, webfonts, layout variants & custom rules
+├── style/                               # Optional TinyMCE editor.css & Moodle App mobile.css
+├── pix/                                 # Bundled binary logo, compactlogo, favicon, loginbg, screenshot
+├── pix_core/lucide/*.svg                # Auto-bundled Lucide SVGs referenced by your Mustache templates
+└── templates/<component>/*.mustache     # Only modified/added templates (untouched core stays upgrade-safe)
+```
 
 ## Installing & Smoke-Testing on a Live Moodle 5.0+ Site
 

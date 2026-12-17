@@ -12,6 +12,7 @@ import {
   getHeadingsWebfontUrl,
 } from '../preview/mustacheEngine';
 import { getSurfaceColors } from '../preview/colorMath';
+import { ICON_PACK, renderIconSvg } from '../preview/iconPack';
 
 export interface GeneratedFile {
   path: string; // e.g. myboost/config.php
@@ -508,6 +509,104 @@ ${mapEntries}
 `;
 }
 
+function generatePrivacyProviderPhp(slug: string): string {
+  return `<?php
+// This file is part of Moodle - http://moodle.org/
+
+namespace theme_${slug}\\privacy;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Privacy Subsystem for theme_${slug} implementing null_provider.
+ */
+class provider implements \\core_privacy\\local\\metadata\\null_provider {
+    /**
+     * Get the language string identifier explaining that this plugin stores no personal data.
+     *
+     * @return string
+     */
+    public static function get_reason(): string {
+        return 'privacy:metadata';
+    }
+}
+`;
+}
+
+function generateExecutableFooterJs(config: ThemeConfig): string {
+  const js = config.jsFeatures;
+  return `// This file is part of Moodle - http://moodle.org/
+// Loaded automatically via $THEME->javascripts_footer in config.php (zero build step required).
+(function() {
+    'use strict';
+    function initBoostEnhancements() {
+        var tools = document.createElement('div');
+        tools.className = 'boost-floating-tools';
+        tools.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:1050;display:flex;gap:6px;flex-wrap:wrap;';
+${
+  js.focusMode
+    ? `
+        var focusBtn = document.createElement('button');
+        focusBtn.type = 'button';
+        focusBtn.className = 'btn btn-sm btn-dark shadow-sm';
+        focusBtn.textContent = 'Focus Mode';
+        focusBtn.addEventListener('click', function() {
+            document.body.classList.toggle('boost-focus-mode');
+        });
+        tools.appendChild(focusBtn);
+`
+    : ''
+}${
+  js.accessibilityBar
+    ? `
+        var a11yBtn = document.createElement('button');
+        a11yBtn.type = 'button';
+        a11yBtn.className = 'btn btn-sm btn-secondary shadow-sm';
+        a11yBtn.textContent = 'High Contrast';
+        a11yBtn.addEventListener('click', function() {
+            document.body.classList.toggle('boost-high-contrast');
+        });
+        tools.appendChild(a11yBtn);
+`
+    : ''
+}${
+  js.backToTop
+    ? `
+        var topBtn = document.createElement('button');
+        topBtn.type = 'button';
+        topBtn.className = 'btn btn-sm btn-primary shadow-sm';
+        topBtn.textContent = '↑ Top';
+        topBtn.addEventListener('click', function() {
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        });
+        tools.appendChild(topBtn);
+`
+    : ''
+}${
+  js.stickyNavbarShadow
+    ? `
+        window.addEventListener('scroll', function() {
+            var nav = document.querySelector('.navbar.fixed-top');
+            if (nav) {
+                nav.classList.toggle('shadow', window.scrollY > 8);
+            }
+        });
+`
+    : ''
+}
+        if (tools.children.length > 0 && document.body) {
+            document.body.appendChild(tools);
+        }
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initBoostEnhancements);
+    } else {
+        initBoostEnhancements();
+    }
+})();
+`;
+}
+
 function generateEnhancementsJs(config: ThemeConfig): string {
   const js = config.jsFeatures;
   return `// This file is part of Moodle - http://moodle.org/
@@ -640,11 +739,15 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->version   = ${version};
 $plugin->requires  = ${requires}; // Moodle 5.0+
 $plugin->component = 'theme_${slug}';
+$plugin->release   = '1.0.0';
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->dependencies = [
     'theme_boost' => ${requires},
 ];
 `;
+
+  const anyJsFeature = Object.values(config.jsFeatures).some(Boolean);
+  const jsFooterPhp = anyJsFeature ? `$THEME->javascripts_footer = ['enhancements'];\n` : '';
 
   const configPhp = `<?php
 // This file is part of Moodle - http://moodle.org/
@@ -658,10 +761,11 @@ $THEME->parents = ['boost'];
 $THEME->enable_dock = false;
 $THEME->yuicssmodules = [];
 $THEME->rendererfactory = 'theme_overridden_renderer_factory';
+$THEME->addblockposition = BLOCK_ADDBLOCK_POSITION_FLATNAV;
 $THEME->haseditswitch = ${config.boostConfig.hasEditSwitch ? 'true' : 'false'};
 $THEME->usescourseindex = ${config.boostConfig.usesCourseIndex ? 'true' : 'false'};
 $THEME->removedprimarynavitems = [${removedNavPhp}];
-${unaddablePhp}${requiredBlocksPhp}${iconSystemPhp}${activityHeaderPhp}${layoutsPhpBlock}
+${jsFooterPhp}${unaddablePhp}${requiredBlocksPhp}${iconSystemPhp}${activityHeaderPhp}${layoutsPhpBlock}
 $THEME->scss = function($theme) {
     return theme_${slug}_get_main_scss_content($theme);
 };
@@ -809,6 +913,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = '${phpEscapeSingle(config.meta.displayName || slug)}';
 $string['choosereadme'] = '${phpEscapeSingle(config.meta.description || 'Boost child theme for Moodle 5+.')}';
+$string['privacy:metadata'] = 'The ${phpEscapeSingle(config.meta.displayName || slug)} theme does not store any personal data.';
 $string['region-side-pre'] = 'Right';
 ${regionStrings}
 ${extraAdminStrings.join('\n')}
@@ -818,6 +923,7 @@ ${extraAdminStrings.join('\n')}
     { path: `${slug}/version.php`, content: versionPhp },
     { path: `${slug}/config.php`, content: configPhp },
     { path: `${slug}/lib.php`, content: libPhp },
+    { path: `${slug}/classes/privacy/provider.php`, content: generatePrivacyProviderPhp(slug) },
     { path: `${slug}/lang/en/theme_${slug}.php`, content: langPhp },
     { path: `${slug}/scss/pre.scss`, content: generatePreScss(config) },
     { path: `${slug}/scss/post.scss`, content: generatePostScss(config) },
@@ -845,8 +951,11 @@ ${extraAdminStrings.join('\n')}
     });
   }
 
-  const anyJsFeature = Object.values(config.jsFeatures).some(Boolean);
   if (anyJsFeature) {
+    files.push({
+      path: `${slug}/javascript/enhancements.js`,
+      content: generateExecutableFooterJs(config),
+    });
     files.push({
       path: `${slug}/amd/src/enhancements.js`,
       content: generateEnhancementsJs(config),
@@ -873,7 +982,8 @@ ${extraAdminStrings.join('\n')}
     }
   }
 
-  // Include only modified or newly added Mustache templates
+  // Include only modified or newly added Mustache templates, and bundle any referenced Lucide SVGs into pix_core/lucide/
+  const referencedLucideIcons = new Set<string>();
   Object.entries(config.templates).forEach(([key, content]) => {
     const isCustom = !(key in DEFAULT_TEMPLATES);
     const isModified = !isCustom && content !== DEFAULT_TEMPLATES[key];
@@ -882,8 +992,20 @@ ${extraAdminStrings.join('\n')}
         path: `${slug}/templates/${key}.mustache`,
         content,
       });
+      for (const match of content.matchAll(/lucide\/([a-z0-9-]+)/g)) {
+        if (match[1] in ICON_PACK) {
+          referencedLucideIcons.add(match[1]);
+        }
+      }
     }
   });
+
+  for (const iconName of Array.from(referencedLucideIcons).sort()) {
+    files.push({
+      path: `${slug}/pix_core/lucide/${iconName}.svg`,
+      content: `${renderIconSvg(iconName, 24)}\n`,
+    });
+  }
 
   return files;
 }

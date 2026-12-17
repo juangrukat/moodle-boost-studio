@@ -34,15 +34,12 @@ A local visual tweaker and preview studio for **Moodle 5.0+ (Bootstrap 5)** Boos
 - Remaining unverified: live upload & activation of an exported `theme_<slug>.zip` on a real Moodle 5.0+ instance.
 
 ## Status
-- **Implemented & Verified:** Full Studio v4.1 (complete Moodle 5+ Boost child theme builder):
-  - 11 live-editable Mustache templates across 9 full-site preview views (Frontpage, Course, Activity, Catalog, Grades/Forms, Dashboard, Login, Popups/Overlays, Kitchen Sink) + custom template overrides
-  - Layout & style variants (Login: Centered/Split/Glass; Course sections: Default/Cards/Accent-border/Compact; Activity icon shapes; Secondary nav tabs/pills; Footer styles; Breadcrumbs toggle)
-  - Light & Dark BS5.3 tokens (including modals, dropdowns, popovers, tooltips) + 4 starter presets + real BS5 auto-contrast/hover/subtle-tint math + live WCAG AA/AAA contrast badges
-  - Finer typography & spacing (separate Headings font, Monospace font, line-height, spacing density `$spacer`, focus ring, course index active bg)
-  - Click-to-Inspect mode + `localStorage` auto-save (with Reset button)
-  - Webfont picker + binary `pix/` image bundling + Interactive JS (`amd/src/enhancements.js`) + PHP `core_renderer.php` & `icon_system_fontawesome.php` + rich `settings.php` + `style/editor.css` + `style/mobile.css`
-  - Pre-Flight Plugin Validator + Export visual diff viewer (`Code` / `Diff`) + `.zip` & JSON export
-  - Developer + AI Workflow Pack: Vite dev repo-sync API (`Save to Repo`, `Reload from Repo`, `Build to dist/`), headless CLI (`pnpm export-plugin`), Undo/Redo (`⌘Z`/`⌘⇧Z`), `Copy AI Handoff`, and root `README.md`
-- **Checks:** `pnpm test` (**14/14 passed**), `pnpm build` (`tsc -b && vite build` passed), `pnpm export-plugin` (all 9 pre-flight checks passed, exported `dist/theme_myboost.zip`).
-- **Unverified:** Live upload & activation of an exported `theme_<slug>.zip` on a real Moodle 5.0+ server.
-- **Deployed:** None (not yet pushed to GitHub).
+- **Implemented & Verified:** Complete Moodle 5+ Boost Theme Studio (ready for live Moodle 5.0+ smoke test):
+  - 11 live-editable Mustache templates across 9 full-site preview views + custom `component/template` overrides
+  - 11 structural starter presets (Boost Default, Clean University, Modern SaaS, Corporate Enterprise, High-Contrast AAA, TalentLMS, Canvas LMS, The Learning Lab, Teach on Mars / LumApps, Softr.io, LearnDash) + 33-icon Lucide SVG pack (auto-bundled into `pix_core/lucide/*.svg` on export)
+  - Surface-aware nested contrast pairing + 1-click Auto-Harmonize from `$primary` + Light/Dark BS5.3 tokens + live WCAG AA/AAA badges
+  - Click-to-Inspect mode, `localStorage` auto-save, Undo/Redo, Vite dev Repo Sync API (`Save to Repo`, `Reload from Repo`, `Build to dist/`), `Copy AI Handoff`, headless CLI (`pnpm export-plugin`)
+  - Production-grade Moodle 5+ ZIP exporter: `version.php` (with `$plugin->release`), `config.php` (with `BLOCK_ADDBLOCK_POSITION_FLATNAV` & `$THEME->javascripts_footer`), `lib.php`, `classes/privacy/provider.php`, rich `settings.php`, `core_renderer.php`, `icon_system_fontawesome.php`, zero-build `javascript/enhancements.js`, `style/editor.css`, `style/mobile.css`, binary `pix/` images, and Pre-Flight Validator
+- **Checks:** `pnpm test` (**15/15 passed**), `pnpm build` (`tsc -b && vite build` passed), `pnpm export-plugin` (all 10 pre-flight checks passed, exported `dist/theme_myboost.zip`).
+- **Unverified:** Live upload & activation of an exported `theme_<slug>.zip` on a real Moodle 5.0+ server (expected to be smoke-tested by developers on their Moodle 5+ instance).
+- **Published to GitHub:** https://github.com/juangrukat/moodle-boost-studio (`main`).

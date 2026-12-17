@@ -24,6 +24,24 @@ Customizing Moodle's default **Boost** theme usually forces an uncomfortable cho
 
 ## Screenshots
 
+### Mimic the Look & Layout of Other LMS Platforms (One-Click Presets)
+Because Boost child themes can override Moodle's Mustache layout templates (`drawers.mustache`, `navbar.mustache`, `frontpage.mustache`, `coursecard.mustache`), you aren't limited to recoloring vanilla Moodle—you can mimic the structural UI layout of popular LMS and SaaS platforms in one click and customize from there:
+
+| TalentLMS Inspired | Canvas LMS Inspired |
+| :---: | :---: |
+| ![TalentLMS Inspired Course Layout](docs/screenshots/preset-talentlms.png) | ![Canvas LMS Inspired Course Layout](docs/screenshots/preset-canvas.png) |
+| *Left corporate sidebar, 4-card KPI widget grid & Resume cards* | *72px left global icon rail, course nav & right To-Do stream* |
+
+| The Learning Lab Inspired | Teach on Mars (LumApps) |
+| :---: | :---: |
+| ![The Learning Lab Inspired Course Layout](docs/screenshots/preset-learning-lab.png) | ![Teach on Mars Microlearning Course Layout](docs/screenshots/preset-teach-on-mars.png) |
+| *Maison boutique header, Lora serif editorial lookbook feel* | *Gamified streak/XP bar, 3-min feed & bottom mobile nav bar* |
+
+| Softr.io Inspired | LearnDash Inspired |
+| :---: | :---: |
+| ![Softr.io Inspired Course Layout](docs/screenshots/preset-softr.png) | ![LearnDash Inspired Focus Mode Course Layout](docs/screenshots/preset-learndash.png) |
+| *Centered floating pill nav & full-width Bento workspace* | *Focus Mode top progress bar & Lesson/Topic/Quiz syllabus tree* |
+
 ### Visual Controls, Starter Presets, Dark Mode & Popups Preview
 Preview real Bootstrap 5 contrast/tint math, live WCAG AA/AAA badges, Dark Mode surfaces, and Moodle modals/dropdowns/popovers/toasts before installing.
 

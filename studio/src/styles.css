@@ -618,3 +618,36 @@ body,
   padding: 6px 16px;
   font-size: 12px;
 }
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.icon-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--st-bg);
+  color: var(--st-text);
+  border: 1px solid var(--st-border);
+  border-radius: 6px;
+  padding: 6px 7px;
+  font-size: 10px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-tile:hover {
+  border-color: var(--st-accent);
+  background: rgba(79, 140, 255, 0.12);
+}
+
+.icon-tile-svg {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: #93bcff;
+}

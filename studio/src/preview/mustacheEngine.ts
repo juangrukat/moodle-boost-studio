@@ -7,6 +7,7 @@ import {
   WEBFONT_CATALOG,
 } from '../schema/themeConfig';
 import { bsColorContrast, getSurfaceColors, shadeColor, tintColor } from './colorMath';
+import { renderIconSvg } from './iconPack';
 
 export type PreviewPage =
   | 'frontpage'
@@ -40,13 +41,9 @@ const MOODLE_STRINGS: Record<string, string> = {
 
 function renderPixIcon(raw: string): string {
   const parts = raw.split(',').map((s) => s.trim());
-  const iconName = parts[0] || 'i/info';
-  const alt = parts[2] || iconName;
-
-  if (iconName.includes('notification')) {
-    return `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-label="${alt}"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2zm.995-14.901a1 1 0 1 0-1.99 0A5.002 5.002 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7 0-2.42-1.72-4.44-4.005-4.901z"/></svg>`;
-  }
-  return `<span class="moodle-pix" title="${alt}">●</span>`;
+  const iconName = parts[0] || 'help-circle';
+  const alt = parts[2] || '';
+  return renderIconSvg(iconName, 18, alt);
 }
 
 export function renderMoodleMustache(
@@ -619,7 +616,7 @@ function getCourseMainContent(): string {
       </div>
       <div class="d-flex flex-column gap-2">
         <div class="activity-item border rounded p-3 d-flex align-items-center gap-3">
-          <div class="activityiconcontainer content">DOC</div>
+          <div class="activityiconcontainer content">${renderIconSvg('file-text', 20, 'Document')}</div>
           <div class="flex-grow-1">
             <div class="fw-semibold">Course Syllabus &amp; Schedule</div>
             <div class="small text-body-secondary">Resource · PDF guide</div>
@@ -627,7 +624,7 @@ function getCourseMainContent(): string {
           <span class="badge text-bg-light border">Done</span>
         </div>
         <div class="activity-item border rounded p-3 d-flex align-items-center gap-3">
-          <div class="activityiconcontainer communication">FRM</div>
+          <div class="activityiconcontainer communication">${renderIconSvg('message-square', 20, 'Forum')}</div>
           <div class="flex-grow-1">
             <div class="fw-semibold">Announcements &amp; Q&amp;A Forum</div>
             <div class="small text-body-secondary">Communication · 4 unread posts</div>
@@ -635,7 +632,7 @@ function getCourseMainContent(): string {
           <button class="btn btn-sm btn-outline-primary">Open</button>
         </div>
         <div class="activity-item border rounded p-3 d-flex align-items-center gap-3">
-          <div class="activityiconcontainer assessment">QUZ</div>
+          <div class="activityiconcontainer assessment">${renderIconSvg('clipboard-check', 20, 'Quiz')}</div>
           <div class="flex-grow-1">
             <div class="fw-semibold">Diagnostic Quiz</div>
             <div class="small text-body-secondary">Assessment · Due Friday 23:59</div>
@@ -643,7 +640,7 @@ function getCourseMainContent(): string {
           <button class="btn btn-sm btn-primary">Attempt quiz</button>
         </div>
         <div class="activity-item border rounded p-3 d-flex align-items-center gap-3">
-          <div class="activityiconcontainer collaboration">WKI</div>
+          <div class="activityiconcontainer collaboration">${renderIconSvg('book-open', 20, 'Glossary')}</div>
           <div class="flex-grow-1">
             <div class="fw-semibold">Group Project Glossary</div>
             <div class="small text-body-secondary">Collaboration · 12 entries</div>
@@ -651,7 +648,7 @@ function getCourseMainContent(): string {
           <span class="badge text-bg-info">Open</span>
         </div>
         <div class="activity-item border rounded p-3 d-flex align-items-center gap-3">
-          <div class="activityiconcontainer administration">ADM</div>
+          <div class="activityiconcontainer administration">${renderIconSvg('bar-chart', 20, 'Feedback')}</div>
           <div class="flex-grow-1">
             <div class="fw-semibold">Course Feedback Survey</div>
             <div class="small text-body-secondary">Administration · Optional</div>

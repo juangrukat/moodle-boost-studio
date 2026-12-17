@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   JsFeaturesConfig,
   ThemeAssets,
@@ -6,6 +6,7 @@ import {
   WEBFONT_CATALOG,
   WebfontKey,
 } from '../schema/themeConfig';
+import { ICON_NAMES, renderIconSvg } from '../preview/iconPack';
 
 interface AssetsPanelProps {
   config: ThemeConfig;
@@ -59,8 +60,20 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = ({
   onSelectWebfont,
   onUpdateJsFeature,
 }) => {
+  const [copiedIcon, setCopiedIcon] = useState<string | null>(null);
   const a = config.assets;
   const js = config.jsFeatures;
+
+  const handleCopyIcon = async (name: string) => {
+    const snippet = `{{#pix}} lucide/${name}, core {{/pix}}`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopiedIcon(name);
+      window.setTimeout(() => setCopiedIcon(null), 1500);
+    } catch {
+      setCopiedIcon(name);
+    }
+  };
 
   return (
     <div className="panel-stack">
@@ -167,6 +180,33 @@ export const AssetsPanel: React.FC<AssetsPanelProps> = ({
         <div className="hint-text">
           Enabled features work live in the preview pane (bottom-right) and export into{' '}
           <code>amd/src/enhancements.js</code>.
+        </div>
+      </div>
+
+      <div className="panel-section">
+        <div className="panel-header-row">
+          <span className="group-title">Built-in Lucide SVG Icon Pack ({ICON_NAMES.length})</span>
+          {copiedIcon && <span className="status-note">Copied lucide/{copiedIcon}</span>}
+        </div>
+        <div className="icon-grid">
+          {ICON_NAMES.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="icon-tile"
+              title={`Click to copy {{#pix}} lucide/${name}, core {{/pix}}`}
+              onClick={() => handleCopyIcon(name)}
+            >
+              <span
+                className="icon-tile-svg"
+                dangerouslySetInnerHTML={{ __html: renderIconSvg(name, 16) }}
+              />
+              <span className="mono">{name}</span>
+            </button>
+          ))}
+        </div>
+        <div className="hint-text">
+          Click any icon to copy its Mustache snippet for templates or AI prompts.
         </div>
       </div>
     </div>
